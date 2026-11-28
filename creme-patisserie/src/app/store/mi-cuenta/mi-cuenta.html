@@ -1,0 +1,138 @@
+<section class="max-w-5xl mx-auto px-6 py-12">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#9B8680]">MI CUENTA</p>
+      <h1 class="font-editorial text-4xl text-[#563F39]">
+        Hola, {{ tienda.usuarioActual()?.nombre || 'Cliente Crème' }}
+      </h1>
+      <p class="text-xs text-[#7D6862] mt-1">{{ tienda.usuarioActual()?.correo }}</p>
+    </div>
+    <div class="flex items-center gap-3 self-start sm:self-auto">
+      <a routerLink="/catalogo" class="px-5 py-2.5 rounded-full bg-[#563F39] text-[#FBF4EC] text-xs font-medium hover:bg-[#422F2A] transition">
+        + Hacer nuevo pedido
+      </a>
+      <button (click)="cerrarSesion()" class="px-4 py-2.5 rounded-full border border-[#D8C8BE] text-xs text-[#B5656E] hover:bg-[#FFF2F5] transition cursor-pointer">
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="flex gap-3 border-b border-[#EAE0D5] pb-4 mb-8 text-sm">
+    <button (click)="pestana.set('activos')"
+            [class]="pestana() === 'activos' ? 'bg-[#563F39] text-white' : 'bg-white text-[#6D544D]'"
+            class="px-5 py-2 rounded-full cursor-pointer transition">
+      Pedidos activos ({{ pedidosActivos().length }})
+    </button>
+    <button (click)="pestana.set('historial')"
+            [class]="pestana() === 'historial' ? 'bg-[#563F39] text-white' : 'bg-white text-[#6D544D]'"
+            class="px-5 py-2 rounded-full cursor-pointer transition">
+      Historial ({{ pedidosHistorial().length }})
+    </button>
+    <button (click)="pestana.set('perfil')"
+            [class]="pestana() === 'perfil' ? 'bg-[#563F39] text-white' : 'bg-white text-[#6D544D]'"
+            class="px-5 py-2 rounded-full cursor-pointer transition">
+      Mis datos
+    </button>
+  </div>
+
+  <!-- PEDIDOS ACTIVOS -->
+  @if (pestana() === 'activos') {
+    @if (pedidosActivos().length === 0) {
+      <div class="bg-white rounded-3xl border border-[#EAE0D5] p-12 text-center space-y-3">
+        <p class="font-editorial text-2xl text-[#563F39]">No tienes pedidos activos en este momento</p>
+        <p class="text-sm text-[#7D6862]">Tus nuevos pedidos y su progreso de preparación aparecerán aquí.</p>
+        <a routerLink="/catalogo" class="inline-block mt-2 px-6 py-2.5 rounded-xl bg-[#563F39] text-[#FBF4EC] text-xs font-medium">
+          Ver pasteles disponibles
+        </a>
+      </div>
+    } @else {
+      <div class="space-y-4">
+        @for (pedido of pedidosActivos(); track pedido.id) {
+          <div class="bg-white rounded-[2rem] border border-[#EAE0D5] p-6 md:p-8 shadow-[0_8px_25px_rgba(86,63,57,0.03)] space-y-5">
+            <div class="flex flex-wrap justify-between items-start gap-4 border-b border-[#F2EAE2] pb-5">
+              <div>
+                <div class="flex items-center gap-3">
+                  <h2 class="font-editorial text-2xl text-[#563F39]">Pedido #PED-{{ pedido.id }}</h2>
+                  <span class="px-3.5 py-1 rounded-full text-xs font-semibold"
+                        [class]="pedido.estado === 'Entregado' ? 'bg-[#E6EFEA] text-[#4F6D5E]' : (pedido.estado === 'En preparación' ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#FDE2E4] text-[#563F39]')">
+                    {{ pedido.estado }}
+                  </span>
+                </div>
+                <p class="text-sm text-[#6D544D] mt-2 font-medium">{{ pedido.pastel }}</p>
+                @if (pedido.dedicatoria) {
+                  <p class="text-xs italic text-[#9B8680] mt-1">Dedicatoria: "{{ pedido.dedicatoria }}"</p>
+                }
+              </div>
+              <div class="text-left sm:text-right">
+                <p class="text-xs text-[#9B8680]">Total del pedido</p>
+                <p class="text-xl font-bold text-[#563F39]">${{ pedido.total }} MXN</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs bg-[#FBF4EC]/80 p-4 rounded-2xl">
+              <div>
+                <p class="text-[#9B8680] uppercase tracking-wider">Fecha y horario</p>
+                <p class="font-semibold text-[#563F39] mt-1">{{ pedido.fechaEntrega }} · {{ pedido.horarioEntrega }}</p>
+              </div>
+              <div>
+                <p class="text-[#9B8680] uppercase tracking-wider">Modalidad</p>
+                <p class="font-semibold text-[#563F39] mt-1">{{ pedido.modalidad }} ({{ pedido.direccion }})</p>
+              </div>
+              <div>
+                <p class="text-[#9B8680] uppercase tracking-wider">Método de pago</p>
+                <p class="font-semibold text-[#563F39] mt-1">{{ pedido.metodoPago }}</p>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- HISTORIAL -->
+  @if (pestana() === 'historial') {
+    @if (pedidosHistorial().length === 0) {
+      <div class="bg-white rounded-3xl border border-[#EAE0D5] p-12 text-center text-sm text-[#7D6862]">
+        Aún no tienes pedidos completados en tu historial.
+      </div>
+    } @else {
+      <div class="space-y-3">
+        @for (pedido of pedidosHistorial(); track pedido.id) {
+          <div class="bg-white rounded-2xl border border-[#EAE0D5] p-6 flex flex-wrap justify-between items-center gap-4 text-sm">
+            <div>
+              <p class="font-semibold text-[#563F39]">Pedido #PED-{{ pedido.id }} · {{ pedido.pastel }}</p>
+              <p class="text-xs text-[#7D6862] mt-0.5">Entregado el {{ pedido.fechaEntrega }} · {{ pedido.modalidad }}</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="font-semibold text-[#563F39]">${{ pedido.total }} MXN</span>
+              <span class="px-3.5 py-1 rounded-full bg-[#E6EFEA] text-[#4F6D5E] text-xs font-medium">Entregado</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- PERFIL -->
+  @if (pestana() === 'perfil') {
+    <div class="bg-white rounded-[2rem] border border-[#EAE0D5] p-6 md:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <div class="p-4 rounded-2xl bg-[#FBF4EC]/60">
+        <p class="text-xs text-[#9B8680]">Nombre completo</p>
+        <p class="font-semibold text-[#563F39] mt-0.5">{{ tienda.usuarioActual()?.nombre || 'No registrado' }}</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-[#FBF4EC]/60">
+        <p class="text-xs text-[#9B8680]">Correo electrónico</p>
+        <p class="font-semibold text-[#563F39] mt-0.5">{{ tienda.usuarioActual()?.correo || 'No registrado' }}</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-[#FBF4EC]/60">
+        <p class="text-xs text-[#9B8680]">Teléfono de contacto</p>
+        <p class="font-semibold text-[#563F39] mt-0.5">{{ tienda.usuarioActual()?.telefono || 'No registrado' }}</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-[#FBF4EC]/60">
+        <p class="text-xs text-[#9B8680]">Rol de cuenta</p>
+        <p class="font-semibold text-[#563F39] mt-0.5 capitalize">{{ tienda.usuarioActual()?.rol || 'cliente' }}</p>
+      </div>
+    </div>
+  }
+</section>

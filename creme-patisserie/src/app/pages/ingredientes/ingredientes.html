@@ -1,0 +1,278 @@
+
+<section class="space-y-7 text-[#765951]">
+
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="mb-2 text-xs uppercase tracking-[0.2em] text-[#C57671]">
+        CRÈME / ADMINISTRACIÓN
+      </p>
+
+      <h1 class="text-3xl font-extrabold md:text-4xl">
+        Ingredientes
+      </h1>
+
+      <p class="mt-3 text-sm text-[#765951]/65">
+        Organiza los insumos utilizados en tus recetas.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="nuevo()"
+      class="rounded-xl bg-[#E3BDB4] px-5 py-3 text-sm font-semibold transition hover:bg-[#C57671] hover:text-white">
+      + Nuevo registro
+    </button>
+  </header>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+
+    <article class="rounded-2xl bg-white p-6">
+      <p class="text-sm text-[#765951]/60">Registros totales</p>
+      <h2 class="mt-3 text-3xl font-extrabold">
+        {{ registros.length }}
+      </h2>
+    </article>
+
+    <article class="rounded-2xl bg-[#FFF2F5] p-6">
+      <p class="text-sm text-[#765951]/60">Resultados de búsqueda</p>
+      <h2 class="mt-3 text-3xl font-extrabold">
+        {{ filtrados.length }}
+      </h2>
+    </article>
+
+  </div>
+
+  @if (mostrarFormulario) {
+
+  <section
+    id="formulario-ingrediente"
+    class="scroll-mt-6 rounded-2xl bg-[#FFF2F5] p-6">
+
+    <div class="mb-5 flex items-center justify-between gap-3">
+
+      <h2 class="text-xl font-extrabold">
+        {{ editandoId === null ? 'Nuevo registro' : 'Editar registro' }}
+      </h2>
+
+      <button
+        type="button"
+        (click)="cancelar()"
+        aria-label="Cerrar formulario"
+        class="cursor-pointer text-xl">
+        ×
+      </button>
+
+    </div>
+
+    <form
+      (ngSubmit)="guardar()"
+      class="grid gap-4 md:grid-cols-2">
+
+      <!-- CÓDIGO -->
+
+      <label class="block text-sm">
+        <span class="mb-2 block">Código</span>
+
+        <input
+          name="codigo"
+          [(ngModel)]="formulario.codigo"
+          required
+          class="w-full rounded-xl border border-[#E3BDB4] bg-white p-3 outline-none focus:border-[#C57671]"
+        />
+      </label>
+
+      <!-- INGREDIENTE -->
+
+      <label class="block text-sm">
+        <span class="mb-2 block">Ingrediente</span>
+
+        <input
+          name="ingrediente"
+          [(ngModel)]="formulario.ingrediente"
+          required
+          class="w-full rounded-xl border border-[#E3BDB4] bg-white p-3 outline-none focus:border-[#C57671]"
+        />
+      </label>
+
+      <!-- CATEGORÍA -->
+
+      <label class="block text-sm">
+        <span class="mb-2 block">Categoría</span>
+
+        <input
+          name="categoria"
+          [(ngModel)]="formulario.categoria"
+          class="w-full rounded-xl border border-[#E3BDB4] bg-white p-3 outline-none focus:border-[#C57671]"
+        />
+      </label>
+
+      <!-- UNIDAD -->
+
+      <label class="block text-sm">
+        <span class="mb-2 block">Unidad</span>
+
+        <input
+          name="unidad"
+          [(ngModel)]="formulario.unidad"
+          [readonly]="editandoId !== null"
+          required
+          class="w-full rounded-xl border border-[#E3BDB4] bg-white p-3 outline-none focus:border-[#C57671] read-only:bg-[#F7E6D6]"
+        />
+      </label>
+
+      <!-- CANTIDAD -->
+
+      <label class="block text-sm">
+        <span class="mb-2 block">Cantidad</span>
+
+        <input
+          type="number"
+          min="0"
+          step="0.0001"
+          name="cantidad"
+          [(ngModel)]="formulario.cantidad"
+          readonly
+          class="w-full rounded-xl border border-[#E3BDB4] bg-[#F7E6D6] p-3 outline-none"
+        />
+
+        <p class="mt-2 text-xs text-[#765951]/60">
+          Las existencias se actualizan desde el módulo de Stock.
+        </p>
+
+      </label>
+
+      <!-- COSTO UNITARIO -->
+
+      <label class="block text-sm">
+        <span class="mb-2 block">Costo unitario</span>
+
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          name="costo_unitario"
+          [(ngModel)]="formulario.costo_unitario"
+          required
+          class="w-full rounded-xl border border-[#E3BDB4] bg-white p-3 outline-none focus:border-[#C57671]"
+        />
+      </label>
+
+      <!-- BOTONES -->
+
+      <div class="flex flex-wrap gap-3 md:col-span-2">
+
+        <button
+          type="submit"
+          class="cursor-pointer rounded-xl bg-[#C57671] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#765951]">
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          (click)="cancelar()"
+          class="cursor-pointer rounded-xl border border-[#E3BDB4] px-5 py-3 text-sm transition hover:bg-[#E3BDB4]">
+          Cancelar
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+}
+  <section class="rounded-2xl bg-white p-5 md:p-7">
+
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <h2 class="text-lg font-extrabold">
+        Listado de ingredientes
+      </h2>
+
+      <input
+        type="search"
+        [(ngModel)]="busqueda"
+        aria-label="Buscar registros"
+        placeholder="Buscar..."
+        class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC] px-4 py-3 text-sm outline-none focus:border-[#C57671] sm:w-72" />
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[800px] text-left text-sm">
+
+        <thead class="border-b border-[#F7E6D6] text-xs uppercase tracking-wide text-[#765951]/60">
+          <tr>
+            @for (columna of columnas; track $index) {
+              <th class="whitespace-nowrap px-3 py-4">
+                {{ columna }}
+              </th>
+            }
+
+            <th class="px-3 py-4">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (registro of filtrados; track registro.id) {
+            <tr class="border-b border-[#F7E6D6]/70 hover:bg-[#FFF2F5]/50">
+
+              <td class="whitespace-nowrap px-3 py-4">
+                {{ registro.codigo }}
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-4">
+                {{ registro.ingrediente }}
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-4">
+                {{ registro.categoria }}
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-4">
+                {{ registro.unidad }}
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-4">
+                {{ registro.cantidad }}
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-4">
+                {{ registro.costo_unitario | currency:'MXN' }}
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-4">
+                <button
+                  type="button"
+                  (click)="editar(registro)"
+                  class="mr-3 font-semibold text-[#C57671] hover:underline">
+                  Editar
+                </button>
+
+                <button
+                  type="button"
+                  (click)="eliminar(registro.id)"
+                  class="text-[#765951]/60 hover:underline">
+                  Eliminar
+                </button>
+              </td>
+
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                [attr.colspan]="columnas.length + 1"
+                class="px-3 py-10 text-center text-[#765951]/60">
+                No se encontraron registros.
+              </td>
+            </tr>
+          }
+        </tbody>
+
+      </table>
+    </div>
+  </section>
+
+  <p class="text-xs text-[#765951]/50">
+    Información almacenada en la base de datos.
+  </p>
+
+</section>

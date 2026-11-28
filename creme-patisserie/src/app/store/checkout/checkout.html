@@ -1,0 +1,395 @@
+<section class="max-w-6xl mx-auto px-6 py-12">
+  @if (pedidoConfirmado()) {
+    <div class="max-w-xl mx-auto bg-white rounded-3xl border border-[#EAE0D5] p-10 text-center space-y-5">
+      <div class="w-16 h-16 rounded-full bg-[#E6EFEA] text-[#4F6D5E] flex items-center justify-center mx-auto text-2xl">✓</div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#9B8680]">
+        PEDIDO #{{ pedidoGuardado()?.folioPedido || ('PED-' + pedidoGuardado()?.id) || 'PED-001' }}
+      </p>
+      <h1 class="font-editorial text-4xl text-[#563F39]">¡Gracias por tu pedido!</h1>
+      <p class="text-sm text-[#7D6862] leading-relaxed">
+        Hemos recibido tu solicitud para el <strong>{{ fechaEntrega }}</strong> ({{ horarioEntrega }}). Tu compra ha quedado guardada automáticamente en todas las áreas del sistema.
+      </p>
+
+      @if (pedidoGuardado()) {
+        <div class="p-4 bg-[#FBF4EC] rounded-2xl text-xs text-[#563F39] grid grid-cols-2 sm:grid-cols-3 gap-3 text-left">
+          <div>
+            <p class="text-[10px] uppercase text-[#9B8680]">Folio Venta</p>
+            <p class="font-semibold text-sm">{{ pedidoGuardado().folioVenta || 'VEN-001' }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-[#9B8680]">Folio Ticket</p>
+            <p class="font-semibold text-sm">{{ pedidoGuardado().folioTicket || 'TCK-001' }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-[#9B8680]">Cliente</p>
+            <p class="font-semibold text-sm truncate">{{ pedidoGuardado().codigoCliente || 'CL-001' }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-[#9B8680]">
+              Total del pedido
+            </p>
+
+            <p class="font-semibold text-sm">
+              ${{ pedidoGuardado().total | number:'1.2-2' }} MXN
+            </p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-[#9B8680]">Modalidad</p>
+            <p class="font-semibold text-sm">{{ pedidoGuardado().modalidad }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-[#9B8680]">Método de Pago</p>
+            <p class="font-semibold text-sm">{{ pedidoGuardado().metodoPago }}</p>
+          </div>
+        </div>
+      }
+
+      <!-- DESCUENTO OBTENIDO -->
+
+@if (pedidoGuardado()?.descuento > 0) {
+
+  <div class="rounded-2xl border border-[#E3BDB4] bg-[#FFF2F5] p-5 space-y-3 text-left">
+
+    <h3 class="font-editorial text-xl text-[#563F39]">
+      ¡Compartir tiene sus beneficios!
+    </h3>
+
+    <p class="text-sm text-[#765951]">
+      Obtuviste un {{ pedidoGuardado().porcentajeDescuento }}%
+      de descuento en tu compra.
+    </p>
+
+    <div class="border-t border-[#E3BDB4] pt-3 space-y-2 text-sm">
+
+      <div class="flex justify-between text-[#7D6862]">
+        <span>Subtotal</span>
+        <span>
+          ${{ pedidoGuardado().subtotal | number:'1.2-2' }}
+        </span>
+      </div>
+
+      <div class="flex justify-between text-[#54806B]">
+        <span>Descuento aplicado</span>
+        <span>
+          −${{ pedidoGuardado().descuento | number:'1.2-2' }}
+        </span>
+      </div>
+
+      <div class="flex justify-between text-[#7D6862]">
+        <span>Envío</span>
+        <span>
+          ${{ pedidoGuardado().costoEnvio | number:'1.2-2' }}
+        </span>
+      </div>
+
+      <div class="flex justify-between font-semibold text-[#563F39] border-t border-[#E3BDB4] pt-3">
+        <span>Total del pedido</span>
+        <span>
+          ${{ pedidoGuardado().total | number:'1.2-2' }} MXN
+        </span>
+      </div>
+
+    </div>
+
+    <p class="text-center text-sm font-medium text-[#54806B]">
+      ¡Ahorraste ${{ pedidoGuardado().descuento | number:'1.2-2' }} MXN!
+    </p>
+
+  </div>
+
+}
+      <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
+        <a routerLink="/mi-cuenta" class="px-6 py-3 rounded-xl bg-[#563F39] text-[#FBF4EC] text-sm font-medium hover:bg-[#422F2A] transition">
+          Ver estado de mi pedido
+        </a>
+        <a routerLink="/" class="px-6 py-3 rounded-xl border border-[#D8C8BE] text-sm font-medium text-[#6D544D] hover:bg-white transition">
+          Volver al inicio
+        </a>
+      </div>
+    </div>
+  } @else {
+    <h1 class="font-editorial text-4xl text-[#563F39] mb-2">Finalizar Pedido</h1>
+    <p class="text-sm text-[#7D6862] mb-8">Completa los 5 pasos para agendar tu pastel artesanal.</p>
+
+    <!-- Barra de 5 pasos -->
+    <div class="grid grid-cols-5 gap-2 mb-10 text-xs font-medium">
+      @for (etiqueta of ['1. Entrega', '2. Fecha (72h)', '3. Dedicatoria', '4. Pago', '5. Confirmar']; track $index) {
+        <button (click)="paso.set($index + 1)"
+                [class]="paso() === $index + 1 ? 'bg-[#563F39] text-white' : 'bg-white text-[#7D6862] border border-[#EAE0D5]'"
+                class="py-2.5 px-2 rounded-xl text-center transition cursor-pointer truncate">
+          {{ etiqueta }}
+        </button>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8 bg-white rounded-3xl border border-[#EAE0D5] p-6 md:p-8 space-y-6">
+
+        <!-- PASO 1: ENTREGA -->
+        @if (paso() === 1) {
+          <h2 class="font-editorial text-2xl text-[#563F39]">1. Método de entrega</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button (click)="tipoEntrega.set('tienda')"
+                    [class]="tipoEntrega() === 'tienda' ? 'border-[#563F39] bg-[#FBF4EC]' : 'border-[#EAE0D5]'"
+                    class="p-5 rounded-2xl border-2 text-left cursor-pointer">
+              <p class="font-semibold text-[#563F39]">Recolección en sucursal</p>
+              <p class="text-xs text-[#7D6862] mt-1">Sin costo · León, Guanajuato</p>
+            </button>
+            <button (click)="tipoEntrega.set('domicilio')"
+                    [class]="tipoEntrega() === 'domicilio' ? 'border-[#563F39] bg-[#FBF4EC]' : 'border-[#EAE0D5]'"
+                    class="p-5 rounded-2xl border-2 text-left cursor-pointer">
+              <p class="font-semibold text-[#563F39]">Envío a domicilio</p>
+              <p class="text-xs text-[#7D6862] mt-1">+$80 MXN · Entrega refrigerada</p>
+            </button>
+          </div>
+          @if (tipoEntrega() === 'domicilio') {
+            <input type="text" [(ngModel)]="direccion" placeholder="Calle, número y colonia en León, Gto."
+                   class="w-full p-3.5 rounded-xl border border-[#D8C8BE] text-sm bg-[#FBF4EC]/50">
+          }
+          <button (click)="paso.set(2)" class="px-6 py-3 rounded-xl bg-[#563F39] text-white text-sm font-medium cursor-pointer">Siguiente →</button>
+        }
+
+        <!-- PASO 2: FECHA 72 HORAS -->
+        @if (paso() === 2) {
+          <h2 class="font-editorial text-2xl text-[#563F39]">2. Fecha y horario de entrega</h2>
+          <div class="p-4 rounded-xl bg-[#FDE2E4]/50 border border-[#E6B3B8] text-xs text-[#563F39]">
+            Por política de frescura artesanal, la fecha mínima disponible es con <strong>72 horas de anticipación</strong>.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium mb-1.5">Fecha de entrega</label>
+              <input type="date" [(ngModel)]="fechaEntrega" [min]="fechaMinima"
+                     class="w-full p-3 rounded-xl border border-[#D8C8BE] text-sm bg-[#FBF4EC]/50">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1.5">Horario preferido</label>
+              <select [(ngModel)]="horarioEntrega" class="w-full p-3 rounded-xl border border-[#D8C8BE] text-sm bg-[#FBF4EC]/50">
+                <option>11:00 - 13:00</option>
+                <option>14:00 - 16:00</option>
+                <option>17:00 - 19:00</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <button (click)="paso.set(1)" class="px-5 py-3 rounded-xl border border-[#D8C8BE] text-sm cursor-pointer">← Atrás</button>
+            <button (click)="paso.set(3)" class="px-6 py-3 rounded-xl bg-[#563F39] text-white text-sm font-medium cursor-pointer">Siguiente →</button>
+          </div>
+        }
+
+        <!-- PASO 3: DEDICATORIA -->
+        @if (paso() === 3) {
+          <h2 class="font-editorial text-2xl text-[#563F39]">3. Tarjeta de dedicatoria (Opcional)</h2>
+          <p class="text-xs text-[#7D6862]">Incluimos una tarjeta impresa con nuestro sello de marca para tu celebración.</p>
+          <textarea [(ngModel)]="dedicatoria" rows="3" placeholder="Ej. ¡Feliz cumpleaños mamá! Con mucho cariño..."
+                    class="w-full p-3.5 rounded-xl border border-[#D8C8BE] text-sm bg-[#FBF4EC]/50"></textarea>
+          <div class="flex gap-3">
+            <button (click)="paso.set(2)" class="px-5 py-3 rounded-xl border border-[#D8C8BE] text-sm cursor-pointer">← Atrás</button>
+            <button (click)="paso.set(4)" class="px-6 py-3 rounded-xl bg-[#563F39] text-white text-sm font-medium cursor-pointer">Siguiente →</button>
+          </div>
+        }
+
+        <!-- PASO 4: MÉTODO DE PAGO -->
+        @if (paso() === 4) {
+          <h2 class="font-editorial text-2xl text-[#563F39]">4. Método de pago</h2>
+          <div class="space-y-3">
+            <button (click)="metodoPago.set('transferencia')"
+                    [class]="metodoPago() === 'transferencia' ? 'border-[#563F39] bg-[#FBF4EC]' : 'border-[#EAE0D5]'"
+                    class="w-full p-4 rounded-xl border-2 text-left text-sm cursor-pointer">
+              <strong>Transferencia / Depósito bancario</strong> (Anticipo del 50% para agendar)
+            </button>
+            <button (click)="metodoPago.set('tarjeta')"
+                    [class]="metodoPago() === 'tarjeta' ? 'border-[#563F39] bg-[#FBF4EC]' : 'border-[#EAE0D5]'"
+                    class="w-full p-4 rounded-xl border-2 text-left text-sm cursor-pointer">
+              <strong>Tarjeta de crédito o débito</strong>
+            </button>
+          </div>
+          <div class="flex gap-3">
+            <button (click)="paso.set(3)" class="px-5 py-3 rounded-xl border border-[#D8C8BE] text-sm cursor-pointer">← Atrás</button>
+            <button (click)="paso.set(5)" class="px-6 py-3 rounded-xl bg-[#563F39] text-white text-sm font-medium cursor-pointer">Revisar pedido →</button>
+          </div>
+        }
+
+        <!-- PASO 5: CONFIRMACIÓN -->
+        @if (paso() === 5) {
+          <h2 class="font-editorial text-2xl text-[#563F39]">5. Confirmar datos y enviar pedido</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div>
+              <label class="block text-xs text-[#7D6862] mb-1">Nombre completo *</label>
+              <input type="text" [(ngModel)]="nombreCliente" class="w-full p-3 rounded-xl border border-[#D8C8BE] bg-[#FBF4EC]/50 focus:outline-none focus:ring-1 focus:ring-[#563F39]">
+            </div>
+            <div>
+              <label class="block text-xs text-[#7D6862] mb-1">Teléfono WhatsApp</label>
+              <input type="text" [(ngModel)]="telefonoCliente" class="w-full p-3 rounded-xl border border-[#D8C8BE] bg-[#FBF4EC]/50 focus:outline-none focus:ring-1 focus:ring-[#563F39]">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-[#7D6862] mb-1">Correo electrónico</label>
+            <input type="email" [(ngModel)]="correoCliente" placeholder="tu@correo.com" class="w-full p-3 rounded-xl border border-[#D8C8BE] bg-[#FBF4EC]/50 focus:outline-none focus:ring-1 focus:ring-[#563F39]">
+          </div>
+          <div class="p-4 rounded-xl bg-[#FBF4EC] text-xs space-y-1 text-[#563F39]">
+            <p><strong>Entrega:</strong> {{ tipoEntrega() === 'tienda' ? 'Recolección en sucursal León' : 'Domicilio (' + (direccion || 'Dirección pendiente') + ')' }}</p>
+            <p><strong>Fecha programada:</strong> {{ fechaEntrega || 'No seleccionada' }} · {{ horarioEntrega }}</p>
+            <p><strong>Método de pago:</strong> {{ metodoPago() === 'tarjeta' ? 'Tarjeta de crédito / débito' : 'Transferencia bancaria' }}</p>
+            <p><strong>Dedicatoria:</strong> {{ dedicatoria || 'Sin mensaje adicional' }}</p>
+          </div>
+          <div class="flex gap-3">
+            <button (click)="paso.set(4)" class="px-5 py-3 rounded-xl border border-[#D8C8BE] text-sm cursor-pointer">← Atrás</button>
+            <button (click)="confirmarPedido()" [disabled]="cargando()" class="flex-1 py-3.5 rounded-xl bg-[#563F39] text-white text-sm font-medium hover:bg-[#422F2A] cursor-pointer disabled:opacity-50">
+              {{ cargando() ? 'Guardando pedido en el sistema...' : 'Confirmar y agendar pedido ✓' }}
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Resumen lateral -->
+      <!-- RESUMEN LATERAL -->
+
+<div class="lg:col-span-4 bg-white rounded-2xl border border-[#EAE0D5] p-6 space-y-4">
+
+  <h3 class="font-editorial text-xl text-[#563F39]">
+    Tu selección
+  </h3>
+
+  <!-- PRODUCTOS -->
+
+  @for (item of tienda.carrito(); track item.pastel.id) {
+
+    <div class="flex justify-between gap-3 text-xs text-[#6D544D]">
+
+      <span>
+        {{ item.cantidad }}x {{ item.pastel.nombre }}
+      </span>
+
+      <span class="font-semibold">
+        ${{ item.pastel.precio * item.cantidad | number:'1.2-2' }}
+      </span>
+
+    </div>
+
+  }
+
+  <!-- MENSAJE PROMOCIONAL -->
+
+  @if (tienda.porcentajeDescuento() > 0) {
+
+    <div class="rounded-xl border border-[#E3BDB4] bg-[#FFF2F5] p-4">
+
+      <p class="text-sm font-semibold text-[#C57671]">
+        ¡Descuento aplicado!
+      </p>
+
+      <p class="mt-1 text-xs text-[#765951]">
+        Disfruta un {{ tienda.porcentajeDescuento() }}% de descuento en tus pasteles.
+      </p>
+
+    </div>
+
+  }
+
+  <!-- DESGLOSE -->
+
+  <div class="border-y border-[#F2EAE2] py-4 space-y-3 text-sm">
+
+    <div class="flex justify-between text-[#7D6862]">
+
+      <span>Subtotal</span>
+
+      <span>
+        ${{ tienda.subtotal() | number:'1.2-2' }}
+      </span>
+
+    </div>
+
+    @if (tienda.porcentajeDescuento() > 0) {
+
+      <div class="flex justify-between text-[#54806B] font-medium">
+
+        <span>
+          Descuento ({{ tienda.porcentajeDescuento() }}%)
+        </span>
+
+        <span>
+          −${{ tienda.descuento() | number:'1.2-2' }}
+        </span>
+
+      </div>
+
+    }
+
+    <div class="flex justify-between text-[#7D6862]">
+
+      <span>Envío</span>
+
+      <span>
+        {{ costoEnvio === 0 ? 'Gratis' : '$80.00' }}
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- TOTAL FINAL -->
+
+  <div class="flex justify-between items-center gap-3 text-[#563F39]">
+
+    <span class="font-semibold">
+      Total del pedido
+    </span>
+
+    <span class="text-xl font-semibold">
+      ${{ totalPedido | number:'1.2-2' }}
+    </span>
+
+  </div>
+
+  @if (tienda.descuento() > 0) {
+
+    <p class="text-xs text-center text-[#54806B]">
+      Ahorras ${{ tienda.descuento() | number:'1.2-2' }} MXN
+      en esta compra.
+    </p>
+
+  }
+
+  <!-- ANTICIPO Y SALDO -->
+
+  @if (paso() >= 4 && metodoPago() === 'transferencia') {
+
+    <div class="rounded-xl bg-[#FBF4EC] p-4 space-y-3">
+
+      <p class="text-xs uppercase tracking-wider text-[#9B8680]">
+        Plan de pago
+      </p>
+
+      <div class="flex justify-between text-sm text-[#563F39]">
+
+        <span>Anticipo (50%)</span>
+
+        <span class="font-semibold">
+          ${{ anticipo | number:'1.2-2' }}
+        </span>
+
+      </div>
+
+      <div class="flex justify-between text-sm text-[#7D6862]">
+
+        <span>Saldo pendiente</span>
+
+        <span>
+          ${{ saldoPendiente | number:'1.2-2' }}
+        </span>
+
+      </div>
+
+      <p class="text-xs text-[#9B8680]">
+        Liquida el saldo restante antes de recibir tu pedido.
+      </p>
+
+    </div>
+
+  }
+
+</div>
+    </div>
+  }
+</section>

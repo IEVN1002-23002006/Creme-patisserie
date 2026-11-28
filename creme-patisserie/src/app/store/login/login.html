@@ -1,0 +1,243 @@
+
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#FBF4EC]">
+
+  <!-- LADO IZQUIERDO: FOTOGRAFÍA -->
+  <div class="hidden lg:block relative">
+
+    <img
+      src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=85"
+      alt="Crème Pâtisserie"
+      class="w-full h-full object-cover">
+
+    <div class="absolute inset-0 bg-[#563F39]/40 flex flex-col justify-end p-12 text-white">
+
+      <p class="font-editorial text-4xl">
+        Crème Pâtisserie
+      </p>
+
+      <p class="font-editorial italic text-xl text-[#FDE2E4] mt-1">
+        Petit plaisir.
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- LADO DERECHO: FORMULARIO -->
+  <div class="flex items-center justify-center p-6 sm:p-12">
+
+    <div class="w-full max-w-md space-y-6">
+
+      <!-- VOLVER A LA TIENDA -->
+      <a
+        routerLink="/"
+        class="text-xs uppercase tracking-widest text-[#9B8680] hover:text-[#563F39] inline-flex items-center gap-1">
+
+        ← Volver a la tienda
+
+      </a>
+
+
+      <!-- MENSAJE INFORMATIVO -->
+      @if (infoMensaje()) {
+
+        <div class="p-4 rounded-2xl bg-[#FFF0F2] border border-[#E6B3B8] text-xs text-[#563F39] flex items-start gap-3">
+
+          <span class="text-base leading-none">🔒</span>
+
+          <p class="leading-relaxed">
+            {{ infoMensaje() }}
+          </p>
+
+        </div>
+
+      }
+
+
+      <!-- MENSAJE DE ERROR -->
+      @if (errorMensaje()) {
+
+        <div role="alert" class="p-4 rounded-2xl bg-[#FDE8E8] border border-[#F8B4B4] text-xs text-[#9B1C1C] flex items-start gap-3">
+
+          <span class="text-base leading-none">⚠️</span>
+
+          <p class="leading-relaxed">
+            {{ errorMensaje() }}
+          </p>
+
+        </div>
+
+      }
+
+
+      <!-- MENSAJE DE ÉXITO -->
+      @if (exitoMensaje()) {
+
+        <div role="status" class="p-4 rounded-2xl bg-[#DEF7EC] border border-[#BCF0DA] text-xs text-[#03543F] flex items-start gap-3">
+
+          <span class="text-base leading-none">✓</span>
+
+          <p class="leading-relaxed">
+            {{ exitoMensaje() }}
+          </p>
+
+        </div>
+
+      }
+
+
+      <!-- ENCABEZADO -->
+      <div>
+
+        <h1 class="font-editorial text-4xl text-[#563F39]">
+          {{ modoRegistro() ? 'Crear cuenta' : 'Bienvenida de nuevo' }}
+        </h1>
+
+        <p class="text-sm text-[#7D6862] mt-1">
+          {{ modoRegistro()
+            ? 'Regístrate para comprar pasteles y personalizar tus pedidos.'
+            : 'Ingresa tus credenciales para acceder a tu cuenta.' }}
+        </p>
+
+      </div>
+
+
+      <!-- FORMULARIO -->
+      <form (ngSubmit)="onSubmit()" class="space-y-4">
+
+
+        <!-- CAMPOS EXCLUSIVOS DEL REGISTRO -->
+        @if (modoRegistro()) {
+
+          <!-- NOMBRE -->
+          <div>
+
+            <label
+              for="nombre"
+              class="block text-xs font-medium text-[#563F39] mb-1">
+              Nombre completo *
+            </label>
+
+            <input
+              id="nombre"
+              type="text"
+              [(ngModel)]="nombre"
+              name="nombre"
+              placeholder="Nombre completo"
+              autocomplete="name"
+              required
+              class="w-full p-3.5 rounded-xl border border-[#D8C8BE] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#563F39]">
+
+          </div>
+
+
+          <!-- TELÉFONO -->
+          <div>
+
+            <label
+              for="telefono"
+              class="block text-xs font-medium text-[#563F39] mb-1">
+              Teléfono WhatsApp
+            </label>
+
+            <input
+              id="telefono"
+              type="tel"
+              [(ngModel)]="telefono"
+              name="telefono"
+              placeholder="477 123 4567"
+              autocomplete="tel"
+              class="w-full p-3.5 rounded-xl border border-[#D8C8BE] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#563F39]">
+
+          </div>
+
+        }
+
+
+        <!-- CORREO ELECTRÓNICO -->
+        <div>
+
+          <label
+            for="correo"
+            class="block text-xs font-medium text-[#563F39] mb-1">
+            Correo electrónico *
+          </label>
+
+          <input
+            id="correo"
+            type="email"
+            [(ngModel)]="correo"
+            name="correo"
+            placeholder="tu@correo.com"
+            autocomplete="email"
+            required
+            class="w-full p-3.5 rounded-xl border border-[#D8C8BE] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#563F39]">
+
+        </div>
+
+
+        <!-- CONTRASEÑA -->
+        <div>
+
+          <label
+            for="password"
+            class="block text-xs font-medium text-[#563F39] mb-1">
+            Contraseña *
+          </label>
+
+          <input
+            id="password"
+            type="password"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="••••••••"
+            [attr.autocomplete]="modoRegistro() ? 'new-password' : 'current-password'"
+            required
+            class="w-full p-3.5 rounded-xl border border-[#D8C8BE] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#563F39]">
+
+        </div>
+
+
+        <!-- BOTÓN DE INICIO DE SESIÓN O REGISTRO -->
+        <button
+          type="submit"
+          [disabled]="cargando()"
+          class="w-full py-3.5 rounded-xl bg-[#563F39] text-[#FBF4EC] text-sm font-medium hover:bg-[#422F2A] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+
+          {{ cargando()
+            ? 'Procesando...'
+            : (modoRegistro()
+              ? 'Registrarme y acceder'
+              : 'Iniciar sesión') }}
+
+        </button>
+
+      </form>
+
+
+      <!-- CAMBIAR ENTRE REGISTRO E INICIO DE SESIÓN -->
+      <p class="text-center text-xs text-[#7D6862]">
+
+        {{ modoRegistro()
+          ? '¿Ya tienes cuenta?'
+          : '¿Aún no tienes cuenta?' }}
+
+        <button
+          type="button"
+          (click)="cambiarModo(!modoRegistro())"
+          class="text-[#563F39] font-semibold underline ml-1 cursor-pointer">
+
+          {{ modoRegistro()
+            ? 'Inicia sesión'
+            : 'Regístrate aquí' }}
+
+        </button>
+
+      </p>
+
+    </div>
+
+  </div>
+
+</div>

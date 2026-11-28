@@ -1,0 +1,617 @@
+
+<section class="space-y-8 text-[#765951]">
+
+  <!-- ENCABEZADO -->
+
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+    <div>
+
+      <p class="mb-2 text-xs uppercase tracking-[0.2em] text-[#C57671]">
+        CRÈME / PANEL PRINCIPAL
+      </p>
+
+      <h1 class="text-3xl font-extrabold md:text-4xl">
+        Resumen general
+      </h1>
+
+      <p class="mt-3 text-sm text-[#765951]/65">
+        Consulta el rendimiento de tu pastelería.
+      </p>
+
+    </div>
+
+    <!-- BOTÓN ACTUALIZAR -->
+
+    <button
+      type="button"
+      (click)="cargarDashboard()"
+      [disabled]="cargando"
+      class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#765951] px-5 py-3 text-sm font-medium text-white hover:bg-[#563F39] focus:outline-none focus:ring-4 focus:ring-[#E3BDB4] disabled:opacity-50 disabled:cursor-not-allowed">
+
+      <svg
+        class="h-4 w-4"
+        [class.animate-spin]="cargando"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>
+
+      </svg>
+
+      {{ cargando ? 'Actualizando...' : 'Actualizar datos' }}
+
+    </button>
+
+  </header>
+
+
+  <!-- ALERTA DE ERROR -->
+
+  @if (error) {
+
+    <div
+      role="alert"
+      class="flex items-center gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800">
+
+      <svg
+        class="h-5 w-5 shrink-0"
+        fill="currentColor"
+        viewBox="0 0 20 20">
+
+        <path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM9 5h2v6H9V5Zm0 8h2v2H9v-2Z"/>
+
+      </svg>
+
+      <span>{{ error }}</span>
+
+    </div>
+
+  }
+
+
+  <!-- BIENVENIDA -->
+
+  <div class="rounded-2xl bg-[#FFF2F5] p-6 md:p-8">
+
+    <p class="mb-2 text-xs font-medium uppercase tracking-widest text-[#C57671]">
+      PANEL DE CONTROL
+    </p>
+
+    <h2 class="text-xl font-extrabold md:text-2xl">
+      Bienvenido a Crème
+    </h2>
+
+    <p class="mt-3 text-sm text-[#765951]/70">
+      Ventas, pedidos y estadísticas de tu negocio en un solo lugar.
+    </p>
+
+  </div>
+
+
+  <!-- INDICADOR DE CARGA -->
+
+  @if (cargando) {
+
+    <div
+      role="status"
+      class="flex items-center gap-3 rounded-lg bg-white p-4">
+
+      <div class="h-5 w-5 animate-spin rounded-full border-2 border-[#E3BDB4] border-t-[#765951]"></div>
+
+      <span class="text-sm">
+        Consultando información de Crème...
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- INDICADORES PRINCIPALES -->
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+
+    <!-- VENTAS DEL MES -->
+
+    <article class="rounded-2xl border border-[#F7E6D6] bg-white p-6">
+
+      <div class="flex items-center justify-between">
+
+        <p class="text-sm text-[#765951]/65">
+          Ventas del mes
+        </p>
+
+        <div class="rounded-xl bg-[#FFF2F5] p-3">
+
+          <svg
+            class="h-5 w-5 text-[#C57671]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              d="M12 3v18m5-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/>
+
+          </svg>
+
+        </div>
+
+      </div>
+
+      <h3 class="mt-4 text-3xl font-extrabold">
+        {{ ventasMes | currency:'MXN':'symbol':'1.2-2' }}
+      </h3>
+
+      <p class="mt-2 text-xs text-[#765951]/50">
+        Ingresos del mes actual
+      </p>
+
+    </article>
+
+
+    <!-- PEDIDOS TOTALES -->
+
+    <article class="rounded-2xl border border-[#F7E6D6] bg-white p-6">
+
+      <div class="flex items-center justify-between">
+
+        <p class="text-sm text-[#765951]/65">
+          Pedidos totales
+        </p>
+
+        <div class="rounded-xl bg-[#FFF2F5] p-3">
+
+          <svg
+            class="h-5 w-5 text-[#C57671]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/>
+
+          </svg>
+
+        </div>
+
+      </div>
+
+      <h3 class="mt-4 text-3xl font-extrabold">
+        {{ pedidosTotales }}
+      </h3>
+
+      <p class="mt-2 text-xs text-[#765951]/50">
+        Pedidos registrados
+      </p>
+
+    </article>
+
+
+    <!-- PRODUCTOS -->
+
+    <article class="rounded-2xl border border-[#F7E6D6] bg-white p-6">
+
+      <div class="flex items-center justify-between">
+
+        <p class="text-sm text-[#765951]/65">
+          Pasteles registrados
+        </p>
+
+        <div class="rounded-xl bg-[#FFF2F5] p-3">
+
+          <svg
+            class="h-5 w-5 text-[#C57671]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              d="M3 14h18v7H3v-7Zm2 0V9h14v5M8 9V5m4 4V3m4 6V5"/>
+
+          </svg>
+
+        </div>
+
+      </div>
+
+      <h3 class="mt-4 text-3xl font-extrabold">
+        {{ pastelesRegistrados }}
+      </h3>
+
+      <p class="mt-2 text-xs text-[#765951]/50">
+        Productos del catálogo
+      </p>
+
+    </article>
+
+
+    <!-- PEDIDOS PENDIENTES -->
+
+    <article class="rounded-2xl border border-[#F7E6D6] bg-white p-6">
+
+      <div class="flex items-center justify-between">
+
+        <p class="text-sm text-[#765951]/65">
+          Pedidos pendientes
+        </p>
+
+        <div class="rounded-xl bg-[#FFF2F5] p-3">
+
+          <svg
+            class="h-5 w-5 text-[#C57671]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke-width="1.8"/>
+
+            <path
+              stroke-linecap="round"
+              stroke-width="1.8"
+              d="M12 7v5l3 2"/>
+
+          </svg>
+
+        </div>
+
+      </div>
+
+      <h3 class="mt-4 text-3xl font-extrabold">
+        {{ pedidosPendientes }}
+      </h3>
+
+      <p class="mt-2 text-xs text-[#765951]/50">
+        Requieren atención
+      </p>
+
+    </article>
+
+  </div>
+
+
+  <!-- GRÁFICA DE VENTAS -->
+
+  <!-- ALERTAS DE INVENTARIO -->
+
+<article class="rounded-2xl border border-[#E3BDB4] bg-white p-6 md:p-8">
+
+  <!-- ENCABEZADO -->
+
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+
+    <div class="flex items-center gap-4">
+
+      <div class="rounded-xl bg-[#FFF2F5] p-3">
+
+        <svg
+          class="h-6 w-6 text-[#C57671]"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor">
+
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+            d="M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+
+        </svg>
+
+      </div>
+
+      <div>
+
+        <h2 class="text-lg font-extrabold">
+          Alertas de inventario
+        </h2>
+
+        <p class="mt-1 text-sm text-[#765951]/65">
+          Ingredientes necesarios para los pedidos pendientes.
+        </p>
+
+      </div>
+
+    </div>
+
+    @if (!cargando && !errorAlertas && !error && alertasStock.length > 0) {
+
+      <span class="rounded-full bg-[#FFF2F5] px-4 py-2 text-xs font-semibold text-[#C57671]">
+
+        {{ alertasStock.length }} ingredientes faltantes
+
+      </span>
+
+    }
+
+  </div>
+
+  <!-- ESTADO DE CARGA -->
+
+  @if (cargando) {
+
+    <div class="flex items-center gap-3 rounded-lg bg-[#FBF4EC] p-4">
+
+      <div class="h-5 w-5 animate-spin rounded-full border-2 border-[#E3BDB4] border-t-[#765951]"></div>
+
+      <p class="text-sm">
+        Consultando inventario...
+      </p>
+
+    </div>
+
+  } @else if (errorAlertas || error) {
+
+    <!-- ERROR -->
+
+    <div
+      role="alert"
+      class="rounded-lg bg-red-50 p-4 text-sm text-red-800">
+
+      {{ errorAlertas || 'No se pudo verificar el inventario.' }}
+
+    </div>
+
+  } @else if (alertasStock.length > 0) {
+
+    <!-- AVISO DE COMPRA -->
+
+    <div
+      role="alert"
+      class="mb-5 rounded-lg bg-[#FFF2F5] p-4 text-sm text-[#765951]">
+
+      <p class="font-semibold text-[#C57671]">
+        Se requiere reposición de ingredientes.
+      </p>
+
+      <p class="mt-1">
+        Compra las cantidades indicadas para cubrir los pedidos pendientes.
+      </p>
+
+    </div>
+
+    <!-- TABLA DE FALTANTES -->
+
+    <div class="relative overflow-x-auto rounded-xl border border-[#F7E6D6]">
+
+      <table class="w-full text-left text-sm text-[#765951]">
+
+        <thead class="bg-[#FBF4EC] text-xs uppercase">
+
+          <tr>
+
+            <th scope="col" class="px-5 py-4">
+              Ingrediente
+            </th>
+
+            <th scope="col" class="px-5 py-4">
+              Requerido
+            </th>
+
+            <th scope="col" class="px-5 py-4">
+              Disponible
+            </th>
+
+            <th scope="col" class="px-5 py-4">
+              Por comprar
+            </th>
+
+            <th scope="col" class="px-5 py-4">
+              Estado
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (alerta of alertasStock; track alerta.ingrediente_id) {
+
+            <tr class="border-b border-[#F7E6D6] bg-white hover:bg-[#FBF4EC]/50">
+
+              <td class="whitespace-nowrap px-5 py-4 font-semibold">
+
+                {{ alerta.ingrediente }}
+
+              </td>
+
+              <td class="whitespace-nowrap px-5 py-4">
+
+                {{ alerta.requerido | number:'1.0-4' }}
+                {{ alerta.unidad }}
+
+              </td>
+
+              <td class="whitespace-nowrap px-5 py-4">
+
+                {{ alerta.disponible | number:'1.0-4' }}
+                {{ alerta.unidad }}
+
+              </td>
+
+              <td class="whitespace-nowrap px-5 py-4 font-bold text-[#C57671]">
+
+                {{ alerta.faltante | number:'1.0-4' }}
+                {{ alerta.unidad }}
+
+              </td>
+
+              <td class="px-5 py-4">
+
+                @if (alerta.disponible === 0) {
+
+                  <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-800">
+                    Agotado
+                  </span>
+
+                } @else {
+
+                  <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">
+                    Insuficiente
+                  </span>
+
+                }
+
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  } @else {
+
+    <!-- INVENTARIO SUFICIENTE -->
+
+    <div class="flex items-center gap-4 rounded-xl bg-green-50 p-5 text-green-800">
+
+      <svg
+        class="h-7 w-7 shrink-0"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="m5 12 4 4L19 6"/>
+
+      </svg>
+
+      <div>
+
+        <p class="font-semibold">
+          Sin faltantes detectados
+        </p>
+
+        <p class="mt-1 text-sm">
+          No se detectaron faltantes para los pedidos con recetas asociadas.
+        </p>
+
+      </div>
+
+    </div>
+
+  }
+
+</article>
+  <article class="rounded-2xl border border-[#F7E6D6] bg-white p-6 md:p-8">
+
+    <div class="mb-6">
+
+      <h2 class="text-lg font-extrabold">
+        Ventas de la semana
+      </h2>
+
+      <p class="mt-2 text-sm text-[#765951]/55">
+        Comportamiento de ventas durante los últimos siete días.
+      </p>
+
+    </div>
+
+    <div class="relative h-72 w-full">
+
+      <canvas
+        baseChart
+        [data]="ventasData"
+        [options]="ventasOptions"
+        [type]="'line'">
+      </canvas>
+
+    </div>
+
+  </article>
+
+
+  <!-- GRÁFICAS SECUNDARIAS -->
+
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+
+
+    <!-- PASTELES MÁS VENDIDOS -->
+
+    <article class="rounded-2xl border border-[#F7E6D6] bg-white p-6 md:p-8">
+
+      <h2 class="text-lg font-extrabold">
+        Pasteles más vendidos
+      </h2>
+
+      <p class="mt-2 text-sm text-[#765951]/55">
+        Comparación de productos vendidos.
+      </p>
+
+      <div class="relative mt-7 h-72 w-full">
+
+        <canvas
+          baseChart
+          [data]="pastelesData"
+          [options]="pastelesOptions"
+          [type]="'bar'">
+        </canvas>
+
+      </div>
+
+    </article>
+
+
+    <!-- ESTADO DE PEDIDOS -->
+
+    <article class="rounded-2xl border border-[#F7E6D6] bg-white p-6 md:p-8">
+
+      <h2 class="text-lg font-extrabold">
+        Estado de pedidos
+      </h2>
+
+      <p class="mt-2 text-sm text-[#765951]/55">
+        Distribución de los pedidos registrados.
+      </p>
+
+      <div class="relative mt-7 h-72 w-full">
+
+        <canvas
+          baseChart
+          [data]="pedidosData"
+          [options]="pedidosOptions"
+          [type]="'doughnut'">
+        </canvas>
+
+      </div>
+
+    </article>
+
+  </div>
+
+
+  <!-- PIE DE PÁGINA -->
+
+  <p class="text-center text-xs text-[#765951]/45">
+    Crème Pâtisserie · Sistema de gestión
+  </p>
+
+</section>

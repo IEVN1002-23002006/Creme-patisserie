@@ -1,0 +1,206 @@
+<!-- HERO CON ARCO FRANCÉS -->
+<section class="relative overflow-hidden pt-10 pb-20 lg:pt-16 lg:pb-24">
+  <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#FDE2E4]/60 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute top-20 right-0 w-80 h-80 bg-[#E6EFEA]/70 rounded-full blur-3xl pointer-events-none"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    
+    <div class="lg:col-span-6 space-y-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-[#EAE0D5]">
+        <span class="w-2 h-2 rounded-full bg-[#C88A92]"></span>
+        <span class="text-[11px] uppercase tracking-[0.2em] text-[#6D544D] font-semibold">
+          Alta Repostería Artesanal
+        </span>
+      </div>
+
+      <h1 class="font-editorial text-5xl sm:text-6xl lg:text-[4rem] text-[#563F39] leading-[1.08]">
+        Pequeños placeres, <span class="italic text-[#C88A92] font-normal block sm:inline">grandes momentos.</span>
+      </h1>
+
+      <p class="text-base text-[#7D6862] max-w-lg leading-relaxed">
+        Horneamos cada pastel desde cero con ingredientes naturales seleccionados para convertir tus celebraciones en recuerdos inolvidables.
+      </p>
+
+      <div class="pt-2 flex flex-wrap items-center gap-4">
+        <a routerLink="/catalogo"
+           class="px-8 py-4 rounded-full bg-[#563F39] text-[#FBF4EC] text-sm font-medium hover:bg-[#422F2A] hover:shadow-lg hover:-translate-y-0.5 transition inline-flex items-center gap-2.5">
+          Explorar colección <span>→</span>
+        </a>
+        <a routerLink="/mi-cuenta"
+           class="px-7 py-4 rounded-full bg-white/80 border border-[#D8C8BE] text-[#563F39] text-sm font-medium hover:bg-white transition">
+          Ver mis pedidos
+        </a>
+      </div>
+
+      <div class="pt-6 border-t border-[#EAE0D5]/80 grid grid-cols-3 gap-4 max-w-md">
+        <div>
+          <p class="font-editorial text-2xl text-[#563F39]">100%</p>
+          <p class="text-xs text-[#8A736D]">Hecho a mano</p>
+        </div>
+        <div>
+          <p class="font-editorial text-2xl text-[#563F39]">72 hrs</p>
+          <p class="text-xs text-[#8A736D]">Anticipación</p>
+        </div>
+        <div>
+          <p class="font-editorial text-2xl text-[#563F39]">5 Recetas</p>
+          <p class="text-xs text-[#8A736D]">De autor</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Imagen derecha en Arco -->
+    <div class="lg:col-span-6 flex justify-center lg:justify-end">
+      <div class="relative w-full max-w-md">
+        <div class="absolute inset-0 translate-x-4 translate-y-4 rounded-t-full rounded-b-[2.5rem] border border-[#C88A92]/50 pointer-events-none"></div>
+        
+        <div class="relative rounded-t-full rounded-b-[2.5rem] overflow-hidden shadow-[0_20px_50px_rgba(86,63,57,0.15)] border-4 border-white aspect-[4/5]">
+          <img src="https://images.unsplash.com/photo-1535141192574-5d4897c12636?auto=format&fit=crop&w=1000&q=85"
+               alt="Pastel artesanal Crème Pâtisserie"
+               class="w-full h-full object-cover">
+        </div>
+
+        <div class="absolute -bottom-5 -left-4 sm:-left-8 bg-white/90 backdrop-blur-md border border-white rounded-3xl p-4 shadow-lg flex items-center gap-3.5 max-w-xs">
+          <div class="w-11 h-11 rounded-full bg-[#FDE2E4] text-[#563F39] flex items-center justify-center font-editorial text-xl shrink-0">
+            ✦
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-[#563F39]">Recién horneado para ti</p>
+            <p class="text-[11px] text-[#7D6862]">Sin conservadores · Cacao belga y fruta fresca</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLECCIÓN DE PASTELES -->
+<section class="max-w-7xl mx-auto px-6 py-16">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.22em] text-[#C88A92] font-semibold">NUESTRA COLECCIÓN</p>
+      <h2 class="font-editorial text-4xl text-[#563F39] mt-1">Favoritos de la casa</h2>
+    </div>
+    <a routerLink="/catalogo"
+       class="px-5 py-2.5 rounded-full bg-white border border-[#EAE0D5] text-xs font-medium text-[#563F39] hover:border-[#563F39] transition self-start sm:self-auto">
+      Ver los 5 sabores completos →
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    @for (pastel of tienda.pasteles.slice(0, 3); track pastel.id) {
+      <div class="group bg-white rounded-[2rem] p-4 shadow-[0_10px_30px_rgba(86,63,57,0.04)] hover:shadow-[0_20px_40px_rgba(86,63,57,0.1)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
+        
+        <div class="relative aspect-[4/3] rounded-[1.5rem] overflow-hidden">
+          <img [src]="pastel.imagen" [alt]="pastel.nombre" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+          <span class="absolute top-3 left-3 px-3.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[10px] uppercase tracking-wider font-semibold text-[#563F39]">
+            Bajo pedido
+          </span>
+        </div>
+
+        <div class="px-2 pt-5 pb-2 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] uppercase tracking-widest text-[#9B8680]">{{ pastel.codigo }}</span>
+              <span class="text-base font-bold text-[#563F39]">${{ pastel.precio }} <span class="text-xs font-normal text-[#9B8680]">MXN</span></span>
+            </div>
+            <h3 class="font-editorial text-2xl text-[#563F39] mt-1">{{ pastel.nombre }}</h3>
+            <p class="text-xs text-[#7D6862] mt-2 leading-relaxed line-clamp-2">{{ pastel.descripcion }}</p>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-2.5">
+            <a [routerLink]="['/pastel', pastel.id]"
+               class="py-2.5 px-3 rounded-full border border-[#E6D8CE] text-center text-xs font-medium text-[#6D544D] hover:bg-[#FBF4EC] transition">
+              Ver detalles
+            </a>
+            <button (click)="tienda.agregarAlCarrito(pastel)"
+                    class="py-2.5 px-3 rounded-full bg-[#563F39] text-[#FBF4EC] text-xs font-medium hover:bg-[#422F2A] transition cursor-pointer">
+              + Agregar
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- APARTADO: NOSOTROS / QUIÉNES SOMOS -->
+<section id="nosotros" class="max-w-7xl mx-auto px-6 py-14 scroll-mt-28">
+  <div class="bg-white rounded-[2.5rem] p-8 md:p-14 border border-[#EAE0D5]/70 shadow-[0_12px_35px_rgba(86,63,57,0.04)] grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    
+    <div class="lg:col-span-5 relative">
+      <div class="rounded-[2rem] overflow-hidden aspect-[4/5] shadow-md">
+        <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=85"
+             alt="Taller artesanal Crème Pâtisserie"
+             class="w-full h-full object-cover">
+      </div>
+      <div class="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-right-5 bg-[#563F39] text-[#FBF4EC] px-6 py-4 rounded-3xl shadow-lg max-w-[230px]">
+        <p class="font-editorial italic text-lg text-[#E6B3B8]">Petit plaisir.</p>
+        <p class="text-[11px] text-[#E5DBD7] mt-1">Repostería artesanal nacida en León, Guanajuato.</p>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 space-y-6 lg:pl-6">
+      <div class="space-y-2">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-[#FDE2E4]/70 text-[11px] uppercase tracking-[0.2em] text-[#563F39] font-semibold">
+          NOSOTROS · QUIÉNES SOMOS
+        </span>
+        <h2 class="font-editorial text-3xl sm:text-4xl text-[#563F39] leading-tight">
+          El arte de transformar ingredientes nobles en <span class="italic text-[#C88A92] font-normal">dulces recuerdos.</span>
+        </h2>
+      </div>
+
+      <p class="text-sm text-[#6D544D] leading-relaxed">
+        <strong>Crème Pâtisserie</strong> es una pastelería artesanal de inspiración francesa creada para acompañar celebraciones especiales y reuniones cotidianas. Creemos que un buen pastel no se produce en serie: se hornea sobre pedido, respetando los tiempos de preparación y cuidando cada textura y acabado.
+      </p>
+
+      <p class="text-sm text-[#7D6862] leading-relaxed">
+        Combinamos recetas tradicionales con una plataforma digital moderna para que puedas elegir tu pastel, agendar tu fecha de entrega con <strong>72 horas de anticipación</strong> y recibirlo en un empaque rígido elegante diseñado para proteger cada detalle.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+        <div class="p-4 rounded-2xl bg-[#FBF4EC] border border-[#EAE0D5]/60">
+          <p class="font-editorial text-lg text-[#563F39]">Frescura real</p>
+          <p class="text-xs text-[#7D6862] mt-1">Elaboración bajo pedido sin conservadores ni congelación.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#FBF4EC] border border-[#EAE0D5]/60">
+          <p class="font-editorial text-lg text-[#563F39]">Detalle estético</p>
+          <p class="text-xs text-[#7D6862] mt-1">Acabados delicados y cajas rígidas con ventana transparente.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#FBF4EC] border border-[#EAE0D5]/60">
+          <p class="font-editorial text-lg text-[#563F39]">Puntualidad</p>
+          <p class="text-xs text-[#7D6862] mt-1">Entregas programadas en León o recolección en tienda.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO DE COMPRA EN 3 PASOS -->
+<section class="max-w-7xl mx-auto px-6 py-10">
+  <div class="bg-[#E6EFEA]/65 rounded-[2.5rem] p-8 md:p-12 border border-[#D7E3DC]">
+    <div class="text-center max-w-xl mx-auto mb-10">
+      <p class="text-xs uppercase tracking-[0.22em] text-[#6D7F75] font-semibold">PLANEAMOS CONTIGO</p>
+      <h2 class="font-editorial text-3xl text-[#563F39] mt-1">¿Cómo hacer tu pedido?</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-6 rounded-3xl bg-white/85 space-y-2.5">
+        <span class="w-9 h-9 rounded-full bg-[#FDE2E4] text-[#563F39] font-editorial text-base flex items-center justify-center">1</span>
+        <h3 class="font-editorial text-xl text-[#563F39]">Elige tu pastel</h3>
+        <p class="text-xs text-[#7D6862] leading-relaxed">Selecciona cualquiera de nuestras 5 recetas artesanales en presentación única.</p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white/85 space-y-2.5">
+        <span class="w-9 h-9 rounded-full bg-[#E6EFEA] text-[#563F39] font-editorial text-base flex items-center justify-center">2</span>
+        <h3 class="font-editorial text-xl text-[#563F39]">Agenda con 72 hrs</h3>
+        <p class="text-xs text-[#7D6862] leading-relaxed">Elige fecha, horario de entrega y añade una tarjeta de dedicatoria personalizada.</p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white/85 space-y-2.5">
+        <span class="w-9 h-9 rounded-full bg-[#563F39] text-[#FBF4EC] font-editorial text-base flex items-center justify-center">3</span>
+        <h3 class="font-editorial text-xl text-[#563F39]">Recibe o recoge</h3>
+        <p class="text-xs text-[#7D6862] leading-relaxed">Pasa por él a nuestra sucursal en León o recíbelo puntual en tu domicilio.</p>
+      </div>
+    </div>
+  </div>
+</section>

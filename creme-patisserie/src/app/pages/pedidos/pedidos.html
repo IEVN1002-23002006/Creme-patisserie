@@ -1,0 +1,1744 @@
+<section class="space-y-7 text-[#765951]">
+
+  <!-- ENCABEZADO -->
+
+  <header class="flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+
+      <p class="mb-2 text-xs uppercase tracking-[0.2em] text-[#C57671]">
+        CRÈME / GESTIÓN
+
+      </p>
+
+      <h1 class="text-3xl font-extrabold md:text-4xl">
+        Pedidos
+
+      </h1>
+
+      <p class="mt-3 text-sm text-[#765951]/65">
+        Administra los pedidos y organiza la producción de tu pastelería.
+
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      (click)="nuevoPedido()"
+      class="flex items-center gap-2 rounded-xl bg-[#C57671] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#765951]">
+
+      <span class="text-xl">+</span>
+      Nuevo pedido
+
+    </button>
+
+  </header>
+
+  <!-- MENSAJES -->
+
+  @if (error && !mostrarFormulario && !detalle) {
+
+    <div role="alert"
+      class="flex items-center justify-between rounded-xl bg-red-50 p-4 text-sm text-red-800">
+
+      <span>{{ error }}</span>
+
+      <button type="button" (click)="error = ''">
+
+        ×
+
+      </button>
+
+    </div>
+
+  }
+
+  @if (mensajeExito) {
+
+    <div role="alert"
+      class="flex items-center justify-between rounded-xl bg-green-50 p-4 text-sm text-green-800">
+
+      <span>{{ mensajeExito }}</span>
+
+      <button type="button" (click)="mensajeExito = ''">
+
+        ×
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- INDICADORES -->
+
+  <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+
+    <article class="rounded-2xl bg-white p-5">
+
+      <p class="text-sm text-[#765951]/60">
+        Total de pedidos
+
+      </p>
+
+      <h2 class="mt-3 text-3xl font-extrabold">
+
+        {{ pedidos.length }}
+
+      </h2>
+
+    </article>
+
+    <article class="rounded-2xl bg-white p-5">
+
+      <p class="text-sm text-[#765951]/60">
+        Pendientes
+
+      </p>
+
+      <h2 class="mt-3 text-3xl font-extrabold">
+
+        {{ pendientes }}
+
+      </h2>
+
+    </article>
+
+    <article class="rounded-2xl bg-white p-5">
+
+      <p class="text-sm text-[#765951]/60">
+        En preparación
+
+      </p>
+
+      <h2 class="mt-3 text-3xl font-extrabold">
+
+        {{ enPreparacion }}
+
+      </h2>
+
+    </article>
+
+    <article class="rounded-2xl bg-white p-5">
+
+      <p class="text-sm text-[#765951]/60">
+        Entregados
+
+      </p>
+
+      <h2 class="mt-3 text-3xl font-extrabold">
+
+        {{ entregados }}
+
+      </h2>
+
+    </article>
+
+  </div>
+
+  <!-- LISTADO DE PEDIDOS -->
+
+  <div class="overflow-hidden rounded-2xl bg-white p-5 md:p-6">
+
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+
+      <h2 class="text-lg font-extrabold">
+        Listado de pedidos
+
+      </h2>
+
+      <div class="flex flex-wrap gap-3">
+
+        <input
+          type="search"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar pedido..."
+          aria-label="Buscar pedido"
+          class="rounded-xl border border-[#E3BDB4] bg-[#FBF4EC] px-4 py-2.5 text-sm outline-none"
+        />
+
+        <select
+          [(ngModel)]="filtroEstado"
+          aria-label="Filtrar por estado"
+          class="rounded-xl border border-[#E3BDB4] bg-[#FBF4EC] px-4 py-2.5 text-sm">
+
+          <option value="Todos">Todos</option>
+
+          @for (estado of estados; track estado) {
+
+            <option [value]="estado">
+
+              {{ estado }}
+
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+    </div>
+
+    @if (cargando) {
+
+      <div class="py-10 text-center text-sm">
+        Cargando pedidos...
+
+      </div>
+
+    } @else {
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full min-w-[980px] text-left text-sm">
+
+          <thead class="border-b border-[#F7E6D6] bg-[#FBF4EC] text-xs uppercase tracking-wider">
+
+            <tr>
+
+              <th class="px-4 py-4">Pedido</th>
+
+              <th class="px-4 py-4">Cliente</th>
+
+              <th class="px-4 py-4">Productos</th>
+
+              <th class="px-4 py-4">Entrega</th>
+
+              <th class="px-4 py-4">Total / Pago</th>
+
+              <th class="px-4 py-4">Estado</th>
+
+              <th class="px-4 py-4">Acción</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (pedido of pedidosFiltrados; track pedido.id) {
+
+              <tr class="border-b border-[#F7E6D6]/70 transition hover:bg-[#FBF4EC]/50">
+
+                <td class="px-4 py-4 font-bold">
+
+                  #{{ pedido.id }}
+
+                </td>
+
+                <td class="px-4 py-4">
+
+                  <p class="font-semibold">
+
+                    {{ pedido.cliente || 'Cliente general' }}
+
+                  </p>
+
+                  @if (pedido.telefono) {
+
+                    <p class="mt-1 text-xs opacity-60">
+
+                      {{ pedido.telefono }}
+
+                    </p>
+
+                  }
+
+                </td>
+
+                <td class="max-w-60 px-4 py-4">
+
+                  {{ pedido.pastel }}
+
+                </td>
+
+                <td class="px-4 py-4">
+
+                  <p>{{ pedido.fechaEntrega }}</p>
+
+                  <p class="mt-1 text-xs opacity-60">
+
+                    {{ pedido.modalidad }}
+
+                  </p>
+
+                </td>
+
+                <td class="px-4 py-4">
+
+                  <p class="font-semibold">
+
+                    ${{ pedido.total | number:'1.2-2' }}
+
+                  </p>
+
+                  <span
+                    [class.bg-red-100]="pedido.estadoPago === 'Pendiente'"
+                    [class.text-red-800]="pedido.estadoPago === 'Pendiente'"
+                    [class.bg-amber-100]="pedido.estadoPago === 'Anticipo 50%'"
+                    [class.text-amber-800]="pedido.estadoPago === 'Anticipo 50%'"
+                    [class.bg-green-100]="pedido.estadoPago === 'Liquidado'"
+                    [class.text-green-800]="pedido.estadoPago === 'Liquidado'"
+                    class="mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+
+                    {{ pedido.estadoPago || 'Pendiente' }}
+
+                  </span>
+
+                </td>
+
+                <td class="px-4 py-4">
+
+                  <select
+                    [ngModel]="pedido.estado"
+                    (ngModelChange)="cambiarEstado(pedido, $event)"
+                    [disabled]="actualizandoEstado || cargando || pedido.estado === 'Entregado'"
+                    [class.bg-amber-100]="pedido.estado === 'Pendiente'"
+                    [class.text-amber-800]="pedido.estado === 'Pendiente'"
+                    [class.bg-blue-100]="pedido.estado === 'En preparación'"
+                    [class.text-blue-800]="pedido.estado === 'En preparación'"
+                    [class.bg-green-100]="pedido.estado === 'Entregado'"
+                    [class.text-green-800]="pedido.estado === 'Entregado'"
+                    class="rounded-lg border-0 px-3 py-2 text-xs font-semibold">
+
+                    @for (estado of estadosPermitidos(pedido); track estado) {
+
+                      <option [value]="estado">
+
+                        {{ estado }}
+
+                      </option>
+
+                    }
+
+                  </select>
+
+                </td>
+
+                <td class="px-4 py-4">
+
+                  <button
+                    type="button"
+                    (click)="verDetalle(pedido)"
+                    class="rounded-lg border border-[#E3BDB4] px-3 py-2 text-xs font-semibold transition hover:bg-[#FFF2F5]">
+                    Ver detalle
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="7" class="py-12 text-center text-sm opacity-60">
+                  No se encontraron pedidos.
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </div>
+
+  <!-- MODAL NUEVO PEDIDO -->
+
+  @if (mostrarFormulario) {
+
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-nuevo-pedido"
+        class="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+
+        <!-- ENCABEZADO DEL MODAL -->
+
+        <div class="flex items-center justify-between border-b border-[#E3BDB4]/40 bg-[#FFF2F5] px-6 py-5">
+
+          <div>
+
+            <p class="mb-1 text-xs uppercase tracking-widest text-[#C57671]">
+              CRÈME / PEDIDOS
+
+            </p>
+
+            <h2 id="titulo-nuevo-pedido" class="text-2xl font-extrabold">
+              Nuevo pedido
+
+            </h2>
+
+            <p class="mt-1 text-sm opacity-60">
+              Registra los datos y productos del pedido.
+
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            (click)="cancelarFormulario()"
+            [disabled]="guardandoPedido"
+            aria-label="Cerrar formulario"
+            class="rounded-lg px-3 py-1 text-2xl hover:bg-[#E3BDB4]">
+
+            ×
+
+          </button>
+
+        </div>
+
+        <form
+          (ngSubmit)="guardarPedido()"
+          class="flex min-h-0 flex-1 flex-col">
+
+          <div class="flex-1 overflow-y-auto p-6">
+
+            @if (error) {
+
+              <div role="alert" class="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">
+
+                {{ error }}
+
+              </div>
+
+            }
+
+            <div class="grid gap-7 lg:grid-cols-5">
+
+              <!-- COLUMNA IZQUIERDA -->
+
+              <div class="space-y-7 lg:col-span-3">
+
+                <!-- DATOS DEL CLIENTE -->
+
+                <section>
+
+                  <h3 class="mb-4 text-lg font-extrabold">
+                    01. Datos del cliente
+
+                  </h3>
+
+                  <div class="grid gap-4 md:grid-cols-2">
+
+                    <div class="md:col-span-2">
+
+                      <label for="cliente" class="mb-2 block text-sm font-medium">
+                        Nombre completo *
+
+                      </label>
+
+                      <input
+                        id="cliente"
+                        name="cliente"
+                        [(ngModel)]="formulario.cliente"
+                        placeholder="Nombre del cliente"
+                        required
+                        class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC]/40 p-3 text-sm outline-none focus:ring-2 focus:ring-[#E3BDB4]"
+                      />
+
+                    </div>
+
+                    <div>
+
+                      <label for="telefono" class="mb-2 block text-sm font-medium">
+                        Teléfono
+
+                      </label>
+
+                      <input
+                        id="telefono"
+                        type="tel"
+                        name="telefono"
+                        [(ngModel)]="formulario.telefono"
+                        placeholder="477 000 0000"
+                        class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC]/40 p-3 text-sm"
+                      />
+
+                    </div>
+
+                    <div>
+
+                      <label for="correo" class="mb-2 block text-sm font-medium">
+                        Correo electrónico
+
+                      </label>
+
+                      <input
+                        id="correo"
+                        type="email"
+                        name="correo"
+                        [(ngModel)]="formulario.correo"
+                        placeholder="correo@ejemplo.com"
+                        class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC]/40 p-3 text-sm"
+                      />
+
+                    </div>
+
+                  </div>
+
+                </section>
+
+                <!-- PRODUCTOS -->
+
+                <section class="border-t border-[#F7E6D6] pt-6">
+
+                  <h3 class="mb-4 text-lg font-extrabold">
+                    02. Productos
+
+                  </h3>
+
+                  <div class="rounded-2xl bg-[#FBF4EC] p-4">
+
+                    <div class="grid gap-3 sm:grid-cols-4">
+
+                      <div class="sm:col-span-3">
+
+                        <label for="producto" class="mb-2 block text-sm font-medium">
+                          Seleccionar pastel
+
+                        </label>
+
+                        <select
+                          id="producto"
+                          name="productoSeleccionado"
+                          [(ngModel)]="productoSeleccionado"
+                          [disabled]="cargandoProductos || guardandoPedido"
+                          class="w-full rounded-xl border border-[#E3BDB4] bg-white p-3 text-sm">
+
+                          <option [ngValue]="null">
+                            Selecciona un pastel
+
+                          </option>
+
+                          @for (producto of productos; track producto.id_num) {
+
+                            <option [ngValue]="producto.id_num">
+
+                              {{ producto.nombre }} —
+
+                              ${{ producto.precio | number:'1.2-2' }}
+
+                            </option>
+
+                          }
+
+                        </select>
+
+                      </div>
+
+                      <div>
+
+                        <label for="cantidad" class="mb-2 block text-sm font-medium">
+                          Cantidad
+
+                        </label>
+
+                        <input
+                          id="cantidad"
+                          type="number"
+                          name="cantidadSeleccionada"
+                          [(ngModel)]="cantidadSeleccionada"
+                          min="1"
+                          step="1"
+                          class="w-full rounded-xl border border-[#E3BDB4] bg-white p-3 text-sm"
+                        />
+
+                      </div>
+
+                    </div>
+
+                    <button
+                      type="button"
+                      (click)="agregarProducto()"
+                      [disabled]="!productoSeleccionado || guardandoPedido"
+                      class="mt-4 w-full rounded-xl bg-[#E3BDB4] px-4 py-3 text-sm font-semibold transition hover:bg-[#C57671] hover:text-white disabled:cursor-not-allowed disabled:opacity-50">
+
+                      + Agregar producto
+
+                    </button>
+
+                  </div>
+
+                  <!-- PRODUCTOS AGREGADOS -->
+
+                  <div class="mt-4 space-y-3">
+
+                    @for (item of itemsPedido; track item.id_num) {
+
+                      <article class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E3BDB4]/50 p-4">
+
+                        <div class="min-w-32 flex-1">
+
+                          <h4 class="text-sm font-bold">
+
+                            {{ item.nombre }}
+
+                          </h4>
+
+                          <p class="mt-1 text-xs opacity-60">
+
+                            ${{ item.precio | number:'1.2-2' }} por unidad
+
+                          </p>
+
+                        </div>
+
+                        <div class="flex items-center gap-3 rounded-lg bg-[#FBF4EC] p-1">
+
+                          <button
+                            type="button"
+                            (click)="disminuirCantidad(item)"
+                            [disabled]="guardandoPedido"
+                            aria-label="Disminuir cantidad"
+                            class="h-8 w-8 rounded-md bg-white font-bold">
+
+                            −
+
+                          </button>
+
+                          <span class="min-w-5 text-center text-sm font-semibold">
+
+                            {{ item.cantidad }}
+
+                          </span>
+
+                          <button
+                            type="button"
+                            (click)="aumentarCantidad(item)"
+                            [disabled]="guardandoPedido"
+                            aria-label="Aumentar cantidad"
+                            class="h-8 w-8 rounded-md bg-white font-bold">
+
+                            +
+
+                          </button>
+
+                        </div>
+
+                        <div class="text-right">
+
+                          <p class="text-sm font-bold">
+
+                            ${{ item.precio * item.cantidad | number:'1.2-2' }}
+
+                          </p>
+
+                          <button
+                            type="button"
+                            (click)="eliminarProducto(item.id_num)"
+                            [disabled]="guardandoPedido"
+                            class="mt-1 text-xs text-[#C57671] hover:underline">
+                            Eliminar
+
+                          </button>
+
+                        </div>
+
+                      </article>
+
+                    } @empty {
+
+                      <div class="rounded-xl border border-dashed border-[#E3BDB4] py-8 text-center">
+
+                        <p class="text-sm opacity-60">
+                          Todavía no has agregado productos.
+
+                        </p>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                </section>
+
+                <!-- ENTREGA -->
+
+                <section class="border-t border-[#F7E6D6] pt-6">
+
+                  <h3 class="mb-4 text-lg font-extrabold">
+                    03. Datos de entrega
+
+                  </h3>
+
+                  <div class="grid gap-4 md:grid-cols-2">
+
+                    <div>
+
+                      <label for="fechaEntrega" class="mb-2 block text-sm font-medium">
+                        Fecha de entrega *
+
+                      </label>
+
+                      <input
+                        id="fechaEntrega"
+                        type="date"
+                        name="fechaEntrega"
+                        [(ngModel)]="formulario.fechaEntrega"
+                        [min]="fechaMinimaEntrega"
+                        required
+                        class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC]/40 p-3 text-sm"
+                      />
+
+                    </div>
+
+                    <div>
+
+                      <label for="horarioEntrega" class="mb-2 block text-sm font-medium">
+                        Horario de entrega
+
+                      </label>
+
+                      <select
+                        id="horarioEntrega"
+                        name="horarioEntrega"
+                        [(ngModel)]="formulario.horarioEntrega"
+                        class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC]/40 p-3 text-sm">
+
+                        <option value="10:00 - 12:00">10:00 - 12:00</option>
+
+                        <option value="12:00 - 14:00">12:00 - 14:00</option>
+
+                        <option value="14:00 - 16:00">14:00 - 16:00</option>
+
+                        <option value="16:00 - 18:00">16:00 - 18:00</option>
+
+                      </select>
+
+                    </div>
+
+                    <div class="md:col-span-2">
+
+                      <label class="mb-3 block text-sm font-medium">
+                        Modalidad de entrega
+
+                      </label>
+
+                      <div class="grid grid-cols-2 gap-3">
+
+                        <label
+                          [class.bg-[#FFF2F5]]="formulario.modalidad === 'Recolección'"
+                          class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E3BDB4] p-4">
+
+                          <input
+                            type="radio"
+                            name="modalidad"
+                            value="Recolección"
+                            [(ngModel)]="formulario.modalidad"
+                            (ngModelChange)="cambiarModalidad()"
+                            class="accent-[#C57671]"
+                          />
+
+                          <div>
+
+                            <p class="text-sm font-semibold">Recolección</p>
+
+                            <p class="mt-1 text-xs opacity-60">Sin costo adicional</p>
+
+                          </div>
+
+                        </label>
+
+                        <label
+                          [class.bg-[#FFF2F5]]="formulario.modalidad === 'Domicilio'"
+                          class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E3BDB4] p-4">
+
+                          <input
+                            type="radio"
+                            name="modalidad"
+                            value="Domicilio"
+                            [(ngModel)]="formulario.modalidad"
+                            (ngModelChange)="cambiarModalidad()"
+                            class="accent-[#C57671]"
+                          />
+
+                          <div>
+
+                            <p class="text-sm font-semibold">Domicilio</p>
+
+                            <p class="mt-1 text-xs opacity-60">+ $80.00</p>
+
+                          </div>
+
+                        </label>
+
+                      </div>
+
+                    </div>
+
+                    @if (formulario.modalidad === 'Domicilio') {
+
+                      <div class="md:col-span-2">
+
+                        <label for="direccion" class="mb-2 block text-sm font-medium">
+                          Dirección completa *
+
+                        </label>
+
+                        <textarea
+                          id="direccion"
+                          name="direccion"
+                          [(ngModel)]="formulario.direccion"
+                          rows="3"
+                          required
+                          placeholder="Calle, número, colonia y referencias"
+                          class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC]/40 p-3 text-sm">
+
+                        </textarea>
+
+                      </div>
+
+                    }
+
+                    <div class="md:col-span-2">
+
+                      <label for="dedicatoria" class="mb-2 block text-sm font-medium">
+                        Dedicatoria o notas especiales
+
+                      </label>
+
+                      <textarea
+                        id="dedicatoria"
+                        name="dedicatoria"
+                        [(ngModel)]="formulario.dedicatoria"
+                        rows="3"
+                        placeholder="Escribe las indicaciones del cliente..."
+                        class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC]/40 p-3 text-sm">
+
+                      </textarea>
+
+                    </div>
+
+                  </div>
+
+                </section>
+
+              </div>
+
+              <!-- COLUMNA DERECHA -->
+
+              <aside class="lg:col-span-2">
+
+                <div class="space-y-5 lg:sticky lg:top-0">
+
+                  <!-- RESUMEN DEL PEDIDO -->
+
+                  <div class="rounded-2xl bg-[#FBF4EC] p-6">
+
+                    <p class="mb-2 text-xs uppercase tracking-widest text-[#C57671]">
+                      RESUMEN
+
+                    </p>
+
+                    <h3 class="mb-5 text-xl font-extrabold">
+                      Tu pedido
+
+                    </h3>
+
+                    <!-- PROMOCIONES -->
+
+                    <div class="mb-5 rounded-xl border border-[#E3BDB4] bg-[#FFF2F5] p-4">
+
+                      <p class="mb-3 text-sm font-bold">
+                        Descuentos por volumen
+
+                      </p>
+
+                      <div class="grid grid-cols-2 gap-3">
+
+                        <div class="rounded-xl bg-white p-3 text-center">
+
+                          <p class="text-xl font-extrabold text-[#C57671]">5%</p>
+
+                          <p class="text-xs">Desde 3 pasteles</p>
+
+                        </div>
+
+                        <div class="rounded-xl bg-white p-3 text-center">
+
+                          <p class="text-xl font-extrabold text-[#C57671]">10%</p>
+
+                          <p class="text-xs">Desde 5 pasteles</p>
+
+                        </div>
+
+                      </div>
+
+                      @if (cantidadTotalPasteles >= 5) {
+
+                        <p class="mt-3 text-xs font-semibold text-green-700">
+
+                          ¡Descuento máximo del 10% aplicado!
+
+                        </p>
+
+                      } @else if (cantidadTotalPasteles >= 3) {
+
+                        <p class="mt-3 text-xs font-semibold">
+                          Descuento del 5% aplicado. Agrega {{ 5 - cantidadTotalPasteles }} pastel(es) más para obtener un 10%.
+
+                        </p>
+
+                      } @else {
+
+                        <p class="mt-3 text-xs">
+                          Agrega {{ 3 - cantidadTotalPasteles }} pastel(es) más para obtener un 5%.
+
+                        </p>
+
+                      }
+
+                    </div>
+
+                    <!-- PRODUCTOS -->
+
+                    <div class="space-y-4">
+
+                      @for (item of itemsPedido; track item.id_num) {
+
+                        <div class="flex items-start justify-between gap-3 text-sm">
+
+                          <div>
+
+                            <p class="font-semibold">{{ item.nombre }}</p>
+
+                            <p class="mt-1 text-xs opacity-60">Cantidad: {{ item.cantidad }}</p>
+
+                          </div>
+
+                          <span class="whitespace-nowrap font-medium">
+
+                            ${{ item.precio * item.cantidad | number:'1.2-2' }}
+
+                          </span>
+
+                        </div>
+
+                      } @empty {
+
+                        <p class="py-3 text-sm opacity-60">
+                          Agrega productos para calcular el total.
+
+                        </p>
+
+                      }
+
+                    </div>
+
+                    <div class="my-5 border-t border-[#E3BDB4]"></div>
+
+                    <!-- DESGLOSE -->
+
+                    <div class="space-y-3 text-sm">
+
+                      <div class="flex justify-between">
+
+                        <span>Subtotal ({{ cantidadTotalPasteles }} pasteles)</span>
+
+                        <span>${{ subtotalPedido | number:'1.2-2' }}</span>
+
+                      </div>
+
+                      @if (porcentajeDescuento > 0) {
+
+                        <div class="flex justify-between font-semibold text-green-700">
+
+                          <span>Descuento ({{ porcentajeDescuento }}%)</span>
+
+                          <span>−${{ descuentoPedido | number:'1.2-2' }}</span>
+
+                        </div>
+
+                      }
+
+                      <div class="flex justify-between">
+
+                        <span>Envío</span>
+
+                        <span>${{ costoEnvio | number:'1.2-2' }}</span>
+
+                      </div>
+
+                    </div>
+
+                    <div class="my-5 border-t border-[#E3BDB4]"></div>
+
+                    <!-- TOTAL -->
+
+                    <div class="flex items-center justify-between">
+
+                      <span class="text-base font-bold">Total</span>
+
+                      <span class="text-2xl font-extrabold">${{ totalPedido | number:'1.2-2' }}</span>
+
+                    </div>
+
+                    <!-- OPCIÓN DE ANTICIPO -->
+
+                    @if (itemsPedido.length > 0) {
+
+                      <div class="mt-5 space-y-3 rounded-xl border border-[#E3BDB4] bg-white p-4">
+
+                        <p class="text-sm font-bold">
+                          Esquema de pago (Anticipo 50%)
+
+                        </p>
+
+                        <div class="flex justify-between text-sm">
+
+                          <span>Anticipo (50%)</span>
+
+                          <span class="font-semibold text-[#C57671]">
+
+                            ${{ anticipoPedido | number:'1.2-2' }}
+
+                          </span>
+
+                        </div>
+
+                        <div class="flex justify-between text-sm">
+
+                          <span>Saldo restante</span>
+
+                          <span class="font-semibold">
+
+                            ${{ saldoPendiente | number:'1.2-2' }}
+
+                          </span>
+
+                        </div>
+
+                        <div class="border-t border-[#F7E6D6] pt-3">
+
+                          <p class="text-xs leading-relaxed opacity-70">
+                            El pedido se registrará como pendiente de pago.
+                            Podrás confirmar el anticipo o la liquidación
+                            desde el detalle del pedido.
+
+                          </p>
+
+                        </div>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                  <!-- MÉTODO DE PAGO -->
+
+                  <div class="rounded-2xl border border-[#E3BDB4]/60 p-5">
+
+                    <h3 class="mb-4 font-extrabold">
+                      04. Método de pago
+
+                    </h3>
+
+                    <select
+                      name="metodoPago"
+                      [(ngModel)]="formulario.metodoPago"
+                      aria-label="Método de pago"
+                      class="w-full rounded-xl border border-[#E3BDB4] bg-white p-3 text-sm">
+
+                      <option value="Transferencia">Transferencia bancaria</option>
+
+                      <option value="Tarjeta">Tarjeta</option>
+
+                    </select>
+
+                  </div>
+
+                  <!-- ESTADO -->
+
+                  <div class="rounded-2xl bg-[#FFF2F5] p-5">
+
+                    <div class="flex items-center justify-between gap-3">
+
+                      <h3 class="text-sm font-bold">Estado inicial</h3>
+
+                      <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                        Pendiente
+
+                      </span>
+
+                    </div>
+
+                    <p class="mt-3 text-xs leading-relaxed opacity-70">
+                      Los ingredientes se descontarán del inventario cuando el pedido pase a preparación (requiere anticipo del 50% cubierto).
+
+                    </p>
+
+                  </div>
+
+                  <div class="rounded-xl border border-[#E3BDB4] p-4 text-xs leading-relaxed">
+                    Recuerda que los pedidos deben realizarse con un mínimo de 72 horas de anticipación.
+
+                  </div>
+
+                </div>
+
+              </aside>
+
+            </div>
+
+          </div>
+
+          <!-- PIE DEL MODAL -->
+
+          <footer class="flex flex-wrap items-center justify-end gap-3 border-t border-[#E3BDB4]/50 bg-white px-6 py-4">
+
+            <button
+              type="button"
+              (click)="cancelarFormulario()"
+              [disabled]="guardandoPedido"
+              class="rounded-xl border border-[#E3BDB4] px-6 py-3 text-sm font-semibold hover:bg-[#FBF4EC]">
+              Cancelar
+
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="guardandoPedido || itemsPedido.length === 0"
+              class="rounded-xl bg-[#C57671] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#765951] disabled:cursor-not-allowed disabled:opacity-50">
+
+              {{ guardandoPedido ? 'Guardando...' : 'Registrar pedido' }}
+
+            </button>
+
+          </footer>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- MODAL DETALLE DEL PEDIDO -->
+
+  @if (detalle) {
+
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-detalle"
+        class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
+
+        <header class="flex items-center justify-between bg-[#FFF2F5] p-6">
+
+          <div>
+
+            <p class="mb-1 text-xs uppercase tracking-widest text-[#C57671]">
+              DETALLE DEL PEDIDO
+
+            </p>
+
+            <h2 id="titulo-detalle" class="text-2xl font-extrabold">
+              Pedido #{{ detalle.id }}
+
+            </h2>
+
+          </div>
+
+          <button
+            type="button"
+            (click)="cerrarDetalle()"
+            aria-label="Cerrar detalle"
+            class="rounded-lg px-3 py-1 text-2xl hover:bg-[#E3BDB4]">
+
+            ×
+
+          </button>
+
+        </header>
+
+        <div class="space-y-6 p-6">
+
+          @if (error) {
+
+            <div role="alert" class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+
+              {{ error }}
+
+            </div>
+
+          }
+
+          <!-- CLIENTE -->
+
+          <section>
+
+            <h3 class="mb-4 font-extrabold">
+              Información del cliente
+
+            </h3>
+
+            <div class="grid gap-4 rounded-xl bg-[#FBF4EC] p-4 text-sm sm:grid-cols-2">
+
+              <div>
+
+                <p class="mb-1 text-xs opacity-60">Cliente</p>
+
+                <p class="font-semibold">{{ detalle.cliente || 'Cliente general' }}</p>
+
+              </div>
+
+              <div>
+
+                <p class="mb-1 text-xs opacity-60">Teléfono</p>
+
+                <p>{{ detalle.telefono || 'No registrado' }}</p>
+
+              </div>
+
+              <div class="sm:col-span-2">
+
+                <p class="mb-1 text-xs opacity-60">Correo electrónico</p>
+
+                <p>{{ detalle.correo || 'No disponible' }}</p>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- PRODUCTOS -->
+
+          <section>
+
+            <h3 class="mb-4 font-extrabold">
+              Productos del pedido
+
+            </h3>
+
+            <div class="rounded-xl border border-[#E3BDB4]/50 p-4 text-sm">
+
+              <p>{{ detalle.pastel }}</p>
+
+            </div>
+
+          </section>
+
+          <!-- ENTREGA -->
+
+          <section>
+
+            <h3 class="mb-4 font-extrabold">
+              Información de entrega
+
+            </h3>
+
+            <div class="grid gap-4 rounded-xl bg-[#FBF4EC] p-4 text-sm sm:grid-cols-2">
+
+              <div>
+
+                <p class="mb-1 text-xs opacity-60">Fecha</p>
+
+                <p>{{ detalle.fechaEntrega }}</p>
+
+              </div>
+
+              <div>
+
+                <p class="mb-1 text-xs opacity-60">Horario</p>
+
+                <p>{{ detalle.horarioEntrega || 'No registrado' }}</p>
+
+              </div>
+
+              <div>
+
+                <p class="mb-1 text-xs opacity-60">Modalidad</p>
+
+                <p>{{ detalle.modalidad }}</p>
+
+              </div>
+
+              <div>
+
+                <p class="mb-1 text-xs opacity-60">Estado de producción</p>
+
+                <p class="font-semibold">{{ detalle.estado }}</p>
+
+              </div>
+
+              @if (detalle.direccion) {
+
+                <div class="sm:col-span-2">
+
+                  <p class="mb-1 text-xs opacity-60">Dirección</p>
+
+                  <p>{{ detalle.direccion }}</p>
+
+                </div>
+
+              }
+
+              @if (detalle.dedicatoria) {
+
+                <div class="sm:col-span-2">
+
+                  <p class="mb-1 text-xs opacity-60">Dedicatoria</p>
+
+                  <p>{{ detalle.dedicatoria }}</p>
+
+                </div>
+
+              }
+
+            </div>
+
+          </section>
+
+          <!-- RESUMEN ECONÓMICO Y DESGLOSE DE DESCUENTO -->
+
+          <section>
+
+            <h3 class="mb-4 font-extrabold">
+              Resumen económico y pagos
+
+            </h3>
+
+            <div class="space-y-4 rounded-xl bg-[#FFF2F5] p-5">
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+
+                <div>
+
+                  <p class="text-xs opacity-60">Método de pago</p>
+
+                  <p class="mt-1 text-sm font-semibold">
+
+                    {{ detalle.metodoPago || 'No registrado' }}
+
+                  </p>
+
+                </div>
+
+                <span
+                  [class.bg-red-100]="detalle.estadoPago === 'Pendiente'"
+                  [class.text-red-800]="detalle.estadoPago === 'Pendiente'"
+                  [class.bg-amber-100]="detalle.estadoPago === 'Anticipo 50%'"
+                  [class.text-amber-800]="detalle.estadoPago === 'Anticipo 50%'"
+                  [class.bg-green-100]="detalle.estadoPago === 'Liquidado'"
+                  [class.text-green-800]="detalle.estadoPago === 'Liquidado'"
+                  class="rounded-full px-3 py-1 text-xs font-bold">
+
+                  {{ detalle.estadoPago || 'Pendiente' }}
+
+                </span>
+
+              </div>
+
+              <!-- DESGLOSE -->
+
+              @if (detalle.subtotal != null) {
+
+                <div class="space-y-2 border-t border-[#E3BDB4] pt-4 text-sm">
+
+                  <div class="flex justify-between">
+
+                    <span>Subtotal</span>
+
+                    <span>${{ detalle.subtotal | number:'1.2-2' }}</span>
+
+                  </div>
+
+                  @if ((detalle.descuento ?? 0) > 0) {
+
+                    <div class="flex justify-between font-semibold text-green-700">
+
+                      <span>Descuento ({{ detalle.porcentajeDescuento ?? 0 }}%)</span>
+
+                      <span>−${{ detalle.descuento | number:'1.2-2' }}</span>
+
+                    </div>
+
+                  }
+
+                  <div class="flex justify-between">
+
+                    <span>Costo de envío</span>
+
+                    <span>${{ (detalle.costoEnvio ?? 0) | number:'1.2-2' }}</span>
+
+                  </div>
+
+                </div>
+
+              }
+
+              <!-- TOTAL FINAL -->
+
+              <div class="flex items-center justify-between gap-4 border-t border-[#E3BDB4] pt-4">
+
+                <span class="font-bold">Total del pedido</span>
+
+                <span class="text-2xl font-extrabold">
+
+                  ${{ detalle.total | number:'1.2-2' }}
+
+                </span>
+
+              </div>
+
+              @if ((detalle.descuento ?? 0) > 0) {
+
+                <div class="rounded-lg bg-white p-2.5 text-center">
+
+                  <p class="text-xs font-semibold text-green-700">
+                    Ahorro aplicado de ${{ detalle.descuento | number:'1.2-2' }} MXN
+
+                  </p>
+
+                </div>
+
+              }
+
+              <!-- CONTROL DE ANTICIPO 50% Y LIQUIDACIÓN -->
+
+              <div class="space-y-3 rounded-xl border border-[#E3BDB4] bg-white p-4 text-sm">
+
+                @if (detalle.estadoPago === 'Por revisar') {
+
+                  <div class="rounded-lg bg-amber-50 p-4 text-amber-800">
+
+                    <p class="font-bold">Pedido pendiente de revisión</p>
+
+                    <p class="mt-2 text-xs">
+                      Este pedido pertenece al sistema anterior.
+                      Es necesario verificar sus pagos antes de continuar.
+
+                    </p>
+
+                  </div>
+
+                } @else {
+
+                  <div class="flex justify-between">
+
+                    <span>Anticipo requerido (50%)</span>
+
+                    <span class="font-semibold">
+
+                      ${{ detalle.anticipoRequerido | number:'1.2-2' }}
+
+                    </span>
+
+                  </div>
+
+                  <div class="flex justify-between">
+
+                    <span>Monto pagado</span>
+
+                    <span class="font-bold text-green-700">
+
+                      ${{ detalle.montoPagado | number:'1.2-2' }}
+
+                    </span>
+
+                  </div>
+
+                  <div class="flex justify-between border-t border-[#F7E6D6] pt-3">
+
+                    <span class="font-bold">Saldo pendiente</span>
+
+                    <span class="font-extrabold text-[#C57671]">
+
+                      ${{ detalle.saldoPendiente | number:'1.2-2' }}
+
+                    </span>
+
+                  </div>
+
+                  @if (detalle.estadoPago === 'Liquidado') {
+
+                    <div class="rounded-xl bg-green-50 p-4 text-center text-green-800">
+
+                      <p class="font-bold">
+
+                        ✓ Pago completado
+
+                      </p>
+
+                      <p class="mt-2 text-xs">
+                        El pedido ha sido liquidado al 100%.
+
+                      </p>
+
+                      @if (detalle.folioVenta) {
+
+                        <p class="mt-2 text-xs font-semibold">
+                          Venta registrada: {{ detalle.folioVenta }}
+
+                        </p>
+
+                      }
+
+                    </div>
+
+                  } @else if (detalle.puedeRegistrarPago) {
+
+                    <div class="flex flex-wrap gap-3 pt-3">
+
+                      @if (detalle.montoPagado === 0) {
+
+                        <button
+                          type="button"
+                          (click)="registrarPago(detalle, 'anticipo')"
+                          [disabled]="registrandoPago || cargando"
+                          class="flex-1 rounded-xl bg-[#E3BDB4] px-4 py-3 text-xs font-bold text-[#765951] transition hover:bg-[#C57671] hover:text-white disabled:cursor-not-allowed disabled:opacity-50">
+
+                          @if (registrandoPago) {
+                            Procesando...
+
+                          } @else {
+                            Registrar anticipo 50%
+                            (${{ detalle.anticipoRequerido | number:'1.2-2' }})
+
+                          }
+
+                        </button>
+
+                      }
+
+                      <button
+                        type="button"
+                        (click)="registrarPago(detalle, 'liquidacion')"
+                        [disabled]="registrandoPago || cargando"
+                        class="flex-1 rounded-xl bg-[#C57671] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#765951] disabled:cursor-not-allowed disabled:opacity-50">
+
+                        @if (registrandoPago) {
+                          Procesando...
+
+                        } @else {
+
+                          {{ detalle.montoPagado === 0
+
+                            ? 'Registrar pago completo'
+
+                            : 'Liquidar saldo' }}
+                          (${{ detalle.saldoPendiente | number:'1.2-2' }})
+
+                        }
+
+                      </button>
+
+                    </div>
+
+                  }
+                }
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="flex justify-end border-t border-[#F7E6D6] p-5">
+
+          <button
+            type="button"
+            (click)="cerrarDetalle()"
+            class="rounded-xl bg-[#E3BDB4] px-6 py-3 text-sm font-semibold hover:bg-[#C57671] hover:text-white">
+            Cerrar
+
+          </button>
+
+        </footer>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- MODAL DE INGREDIENTES FALTANTES -->
+
+  @if (mostrarAlertaStock) {
+
+    <div class="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-alerta"
+        class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-xl">
+
+        <header class="flex items-center justify-between bg-[#FFF2F5] p-6">
+
+          <div class="flex items-center gap-4">
+
+            <div class="rounded-xl bg-[#E3BDB4]/50 p-3">
+
+              <svg
+                class="h-7 w-7 text-[#C57671]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                  d="M12 9v4m0 4h.01M10.3 3.8 2.5 17.3A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.7L13.7 3.8a2 2 0 0 0-3.4 0Z"
+                />
+
+              </svg>
+
+            </div>
+
+            <div>
+
+              <p class="mb-1 text-xs uppercase tracking-widest text-[#C57671]">
+                INVENTARIO / ADVERTENCIA
+
+              </p>
+
+              <h2 id="titulo-alerta" class="text-xl font-extrabold">
+                Ingredientes insuficientes
+
+              </h2>
+
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            (click)="cerrarAlertaStock()"
+            aria-label="Cerrar alerta"
+            class="rounded-lg px-3 py-1 text-2xl hover:bg-[#E3BDB4]">
+
+            ×
+
+          </button>
+
+        </header>
+
+        <div class="space-y-5 p-6">
+
+          <div class="rounded-xl bg-[#F7E6D6]/60 p-4 text-sm">
+            El pedido #{{ pedidoConFaltantes }} no puede pasar a preparación porque no hay suficientes ingredientes.
+
+          </div>
+
+          <h3 class="font-extrabold">
+            Ingredientes que necesitas comprar
+
+          </h3>
+
+          <div class="overflow-x-auto">
+
+            <table class="w-full min-w-[500px] text-left text-sm">
+
+              <thead class="bg-[#FFF2F5] text-xs uppercase">
+
+                <tr>
+
+                  <th class="p-3">Ingrediente</th>
+
+                  <th class="p-3">Requerido</th>
+
+                  <th class="p-3">Disponible</th>
+
+                  <th class="p-3">Por comprar</th>
+
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                @for (item of faltantes; track $index) {
+
+                  <tr class="border-b border-[#F7E6D6]">
+
+                    <td class="p-3 font-semibold">
+
+                      {{ item.ingrediente }}
+
+                    </td>
+
+                    <td class="p-3">
+
+                      {{ item.requerido | number:'1.0-4' }}
+
+                      {{ item.unidad }}
+
+                    </td>
+
+                    <td class="p-3">
+
+                      {{ item.disponible | number:'1.0-4' }}
+
+                      {{ item.unidad }}
+
+                    </td>
+
+                    <td class="p-3">
+
+                      <span class="rounded-lg bg-[#FFF2F5] px-3 py-2 font-bold text-[#C57671]">
+
+                        {{ item.faltante | number:'1.0-4' }}
+
+                        {{ item.unidad }}
+
+                      </span>
+
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <div class="rounded-xl bg-[#FBF4EC] p-4 text-sm leading-relaxed">
+            El pedido permanecerá pendiente. Registra la compra de los ingredientes faltantes en el módulo de Stock y vuelve a intentar iniciar su preparación.
+
+          </div>
+
+        </div>
+
+        <footer class="flex justify-end border-t border-[#F7E6D6] p-5">
+
+          <button
+            type="button"
+            (click)="cerrarAlertaStock()"
+            class="rounded-xl bg-[#765951] px-6 py-3 text-sm font-semibold text-white">
+            Entendido
+
+          </button>
+
+        </footer>
+
+      </section>
+
+    </div>
+
+  }
+
+</section>

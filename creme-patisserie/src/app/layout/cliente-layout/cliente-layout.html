@@ -1,0 +1,139 @@
+<div class="min-h-screen flex flex-col bg-[#FBF4EC] text-[#5C443E] selection:bg-[#FDE2E4] selection:text-[#563F39]">
+  
+  <!-- NAVBAR FLOTANTE TIPO CRISTAL -->
+  <div class="sticky top-4 z-50 px-4 sm:px-6 pointer-events-none">
+    <header class="pointer-events-auto max-w-6xl mx-auto px-6 py-2.5 rounded-full bg-[#FBF4EC]/75 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_rgba(86,63,57,0.08)] flex items-center justify-between transition-all">
+      
+      <!-- Logotipo con arco sonrisa -->
+      <button type="button" (click)="irAInicio()" class="flex flex-col items-center leading-none group py-1 cursor-pointer bg-transparent border-0">
+        <span class="font-editorial text-2xl sm:text-3xl text-[#563F39] tracking-tight group-hover:text-[#6D544D] transition">Créme</span>
+        <span class="text-[9px] italic font-editorial text-[#9B8680] -mt-0.5">Petit plaisir</span>
+        <div class="w-12 h-1.5 border-b-[1.5px] border-[#6D544D]/70 rounded-b-full mt-0.5"></div>
+      </button>
+
+      <!-- Navegación Central -->
+      <nav class="hidden md:flex items-center gap-1 bg-white/50 px-2 py-1.5 rounded-full border border-white/70 text-sm font-medium text-[#6D544D]">
+        <button type="button"
+                (click)="irAInicio()"
+                [class]="esInicioActivo() ? 'bg-[#563F39] text-[#FBF4EC] shadow-sm' : 'hover:text-[#563F39]'"
+                class="px-4 py-1.5 rounded-full transition cursor-pointer">
+          Inicio
+        </button>
+
+        <a routerLink="/catalogo"
+           (click)="enNosotros.set(false)"
+           routerLinkActive="bg-[#563F39] text-[#FBF4EC] shadow-sm"
+           class="px-4 py-1.5 rounded-full hover:text-[#563F39] transition cursor-pointer">
+          Pasteles
+        </a>
+
+        <button type="button"
+                (click)="irANosotros()"
+                [class]="enNosotros() ? 'bg-[#563F39] text-[#FBF4EC] shadow-sm' : 'hover:text-[#563F39]'"
+                class="px-4 py-1.5 rounded-full transition cursor-pointer">
+          Nosotros
+        </button>
+
+        @if (tienda.usuarioLogueado()) {
+          <a routerLink="/mi-cuenta"
+             (click)="enNosotros.set(false)"
+             routerLinkActive="bg-[#563F39] text-[#FBF4EC] shadow-sm"
+             class="px-4 py-1.5 rounded-full hover:text-[#563F39] transition cursor-pointer">
+            Mis pedidos
+          </a>
+        }
+      </nav>
+
+      <!-- Acciones: Cuenta y Carrito -->
+      <div class="flex items-center gap-2 sm:gap-3 text-sm">
+        @if (tienda.usuarioLogueado()) {
+          <a routerLink="/mi-cuenta"
+             (click)="enNosotros.set(false)"
+             class="px-3.5 py-2 rounded-full bg-white/70 hover:bg-white border border-[#E6D8CE] text-[#563F39] font-medium transition max-w-[160px] truncate">
+            {{ tienda.usuarioActual()?.nombre || 'Mi cuenta' }}
+          </a>
+
+          <a routerLink="/carrito"
+             (click)="enNosotros.set(false)"
+             title="Ver carrito de compras"
+             class="relative p-2.5 rounded-full bg-[#563F39] text-[#FBF4EC] hover:bg-[#422F2A] hover:scale-105 transition shadow-md">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+            @if (tienda.totalItems() > 0) {
+              <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#E6B3B8] text-[#563F39] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#FBF4EC]">
+                {{ tienda.totalItems() }}
+              </span>
+            }
+          </a>
+
+          <button type="button"
+                  (click)="tienda.cerrarSesion()"
+                  title="Cerrar sesión"
+                  class="p-2 rounded-full text-[#9B8680] hover:text-[#B5656E] hover:bg-white/80 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+            </svg>
+          </button>
+        } @else {
+          <a routerLink="/login"
+             (click)="enNosotros.set(false)"
+             class="px-4 py-2 rounded-full bg-[#563F39] text-[#FBF4EC] hover:bg-[#422F2A] font-medium transition shadow-sm">
+            Iniciar sesión
+          </a>
+        }
+      </div>
+    </header>
+  </div>
+
+  <!-- CONTENIDO -->
+  <main class="flex-1">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#563F39] text-[#FBF4EC] rounded-t-[3rem] pt-16 pb-10 mt-24">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div>
+        <h3 class="font-editorial text-3xl text-white">Créme</h3>
+        <p class="font-editorial italic text-[#E6B3B8] mt-1">Petit plaisir.</p>
+        <p class="text-xs text-[#D5C7C2] mt-3 leading-relaxed">
+          Repostería artesanal francesa elaborada bajo pedido con ingredientes frescos y atención a cada detalle.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-xs uppercase tracking-[0.2em] text-[#E6B3B8] font-semibold mb-4">Explora</h4>
+        <ul class="space-y-2.5 text-sm text-[#E5DBD7]">
+          <li><button type="button" (click)="irAInicio()" class="hover:text-white transition cursor-pointer">Inicio</button></li>
+          <li><a routerLink="/catalogo" (click)="enNosotros.set(false)" class="hover:text-white transition">Nuestros Pasteles</a></li>
+          <li><button type="button" (click)="irANosotros()" class="hover:text-white transition cursor-pointer">Nosotros</button></li>
+          <li><a routerLink="/mi-cuenta" (click)="enNosotros.set(false)" class="hover:text-white transition">Mis Pedidos</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs uppercase tracking-[0.2em] text-[#E6B3B8] font-semibold mb-4">Visítanos</h4>
+        <p class="text-sm text-[#E5DBD7]">León, Guanajuato, México</p>
+        <p class="text-sm text-[#E5DBD7] mt-1">Mar – Sáb: 10:00 – 19:00</p>
+        <p class="text-sm text-[#E5DBD7]">Dom: 10:00 – 15:00</p>
+      </div>
+
+      <div>
+        <h4 class="text-xs uppercase tracking-[0.2em] text-[#E6B3B8] font-semibold mb-4">Contacto</h4>
+        <p class="text-sm text-[#E5DBD7]">hola&#64;cremepatisserie.mx</p>
+        <p class="text-sm text-[#E5DBD7] mt-1">477 123 4567</p>
+        <p class="text-sm text-[#E6B3B8] mt-2">Instagram · TikTok</p>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-[#C4B4AE] gap-4">
+      <p>© 2026 Créme Pâtisserie — Petit plaisir. Todos los derechos reservados.</p>
+      <div class="flex gap-6">
+        <span>Aviso de privacidad</span>
+        <span>Pedidos con 72 hrs de anticipación</span>
+        <a routerLink="/admin" class="text-[#E6B3B8] hover:underline">Acceso administrativo →</a>
+      </div>
+    </div>
+  </footer>
+</div>
