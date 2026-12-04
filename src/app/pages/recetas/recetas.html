@@ -1,0 +1,680 @@
+<section class="min-h-screen bg-[#FBF4EC] p-5 lg:p-8 text-[#765951]">
+
+  <!-- ENCABEZADO -->
+  <div class="mb-8">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C57671]">
+      Inventario / Producción
+    </p>
+
+    <h1 class="text-3xl font-extrabold">
+      Recetas
+    </h1>
+
+    <p class="mt-2 text-sm text-[#765951]/70">
+      Consulta y administra las recetas de nuestros pasteles.
+    </p>
+  </div>
+
+  <!-- INDICADORES -->
+  <div class="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+
+    <div class="rounded-2xl border border-[#E3BDB4]/40 bg-white p-5">
+      <p class="text-sm">Productos registrados</p>
+      <p class="mt-2 text-3xl font-extrabold">
+        {{ totalProductos }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3BDB4]/40 bg-white p-5">
+      <p class="text-sm">Recetas registradas</p>
+      <p class="mt-2 text-3xl font-extrabold text-[#C57671]">
+        {{ totalRecetas }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E3BDB4]/40 bg-white p-5">
+      <p class="text-sm">Productos sin receta</p>
+      <p class="mt-2 text-3xl font-extrabold">
+        {{ productosSinReceta }}
+      </p>
+    </div>
+
+  </div>
+
+  <!-- MENSAJES -->
+  @if (error) {
+    <div role="alert"
+      class="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+      {{ error }}
+    </div>
+  }
+
+  @if (mensajeExito) {
+    <div role="alert"
+      class="mb-5 rounded-xl bg-green-50 p-4 text-sm text-green-700">
+      {{ mensajeExito }}
+    </div>
+  }
+
+  <!-- BUSCADOR -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+
+    <input
+      type="search"
+      [(ngModel)]="busqueda"
+      placeholder="Buscar pastel o código..."
+      class="block w-full rounded-xl border border-[#E3BDB4]
+      bg-white p-3 text-sm text-[#765951]
+      focus:border-[#C57671] focus:ring-[#C57671] md:max-w-sm"
+    />
+
+    <button
+      type="button"
+      (click)="cargarRecetas()"
+      [disabled]="cargando"
+      class="rounded-xl border border-[#E3BDB4] bg-white
+      px-5 py-3 text-sm font-semibold hover:bg-[#FFF2F5]
+      disabled:opacity-50">
+      Actualizar
+    </button>
+
+  </div>
+
+  <!-- ESTADO DE CARGA -->
+  @if (cargando) {
+    <div class="rounded-2xl bg-white p-10 text-center">
+      <div role="status"
+        class="mx-auto mb-4 h-8 w-8 animate-spin rounded-full
+        border-4 border-[#E3BDB4] border-t-[#C57671]">
+      </div>
+
+      <p class="text-sm">Cargando recetas...</p>
+    </div>
+  } @else {
+
+    <!-- TARJETAS DE RECETAS -->
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+
+      @for (receta of recetasFiltradas; track receta.producto_id) {
+
+        <article class="overflow-hidden rounded-2xl border
+          border-[#E3BDB4]/40 bg-white shadow-sm">
+
+          <!-- IMAGEN -->
+          <div class="h-48 overflow-hidden bg-[#F7E6D6]">
+
+            @if (receta.imagen) {
+              <img
+                [src]="receta.imagen"
+                [alt]="receta.pastel"
+                class="h-full w-full object-cover"
+              />
+            } @else {
+              <div class="flex h-full items-center justify-center">
+                <span class="text-5xl">🎂</span>
+              </div>
+            }
+
+          </div>
+
+          <!-- INFORMACIÓN -->
+          <div class="p-5">
+
+            <div class="mb-3 flex items-center justify-between gap-2">
+
+              <span class="text-xs font-semibold tracking-wider">
+                {{ receta.codigo }}
+              </span>
+
+              @if (receta.tiene_receta) {
+                <span class="rounded-full bg-green-100 px-3 py-1
+                  text-xs font-medium text-green-700">
+                  Con receta
+                </span>
+              } @else {
+                <span class="rounded-full bg-amber-100 px-3 py-1
+                  text-xs font-medium text-amber-700">
+                  Sin receta
+                </span>
+              }
+
+            </div>
+
+            <h2 class="mb-4 text-xl font-extrabold">
+              {{ receta.pastel }}
+            </h2>
+
+            <div class="mb-5 grid grid-cols-2 gap-3">
+
+              <div class="rounded-xl bg-[#FBF4EC] p-3">
+                <p class="text-xs">Ingredientes</p>
+                <p class="mt-1 text-xl font-bold">
+                  {{ receta.total_ingredientes }}
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-[#FBF4EC] p-3">
+                <p class="text-xs">Costo de ingredientes</p>
+                <p class="mt-1 text-xl font-bold">
+                  ${{ receta.costo_produccion | number:'1.2-2' }}
+                </p>
+              </div>
+
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+
+              <button
+                type="button"
+                (click)="verDetalle(receta)"
+                class="rounded-xl border border-[#E3BDB4] px-4 py-3
+                text-sm font-semibold text-[#765951] hover:bg-[#FFF2F5]">
+                Ver receta
+              </button>
+
+              <button
+                type="button"
+                (click)="editarReceta(receta)"
+                class="rounded-xl bg-[#C57671] px-4 py-3
+                text-sm font-semibold text-white hover:bg-[#765951]">
+
+                {{ receta.tiene_receta ? 'Editar receta' : 'Crear receta' }}
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="col-span-full rounded-2xl bg-white p-10 text-center">
+          <p class="font-semibold">No se encontraron recetas</p>
+          <p class="mt-2 text-sm text-[#765951]/60">
+            Revisa la búsqueda o actualiza el recetario.
+          </p>
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+  <!-- MODAL DE DETALLE -->
+  @if (detalle; as receta) {
+
+    <div class="fixed inset-0 z-[60] flex items-center
+      justify-center overflow-y-auto bg-black/40 p-4">
+
+      <div role="dialog" aria-modal="true"
+        aria-labelledby="titulo-receta"
+        class="max-h-[90vh] w-full max-w-4xl
+        overflow-y-auto rounded-2xl bg-white shadow-xl">
+
+        <!-- ENCABEZADO DEL MODAL -->
+        <div class="flex items-center justify-between
+          border-b border-[#E3BDB4]/50 p-6">
+
+          <div>
+            <p class="mb-1 text-xs font-semibold uppercase
+              tracking-wider text-[#C57671]">
+              Receta de producción
+            </p>
+
+            <h2 id="titulo-receta" class="text-2xl font-extrabold">
+              {{ receta.pastel }}
+            </h2>
+
+            <p class="mt-1 text-sm">
+              {{ receta.codigo }}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            (click)="cerrarDetalle()"
+            aria-label="Cerrar detalle"
+            class="rounded-lg bg-[#FBF4EC] px-4 py-2
+            text-xl hover:bg-[#E3BDB4]">
+            ×
+          </button>
+
+        </div>
+
+        <!-- CONTENIDO -->
+        <div class="p-6">
+
+          @if (receta.tiene_receta) {
+
+            <div class="mb-5 rounded-xl bg-[#FFF2F5] p-4">
+              <p class="text-sm font-semibold">
+                Cantidades necesarias para preparar un pastel.
+              </p>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl
+              border border-[#E3BDB4]/50">
+
+              <table class="w-full text-left text-sm">
+
+                <thead class="bg-[#F7E6D6] text-xs uppercase">
+                  <tr>
+                    <th class="px-4 py-4">Ingrediente</th>
+                    <th class="px-4 py-4">Cantidad</th>
+                    <th class="px-4 py-4">Unidad</th>
+                    <th class="px-4 py-4">Costo unitario</th>
+                    <th class="px-4 py-4">Costo</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  @for (item of receta.ingredientes; track item.receta_id) {
+
+                    <tr class="border-b border-[#E3BDB4]/30
+                      bg-white hover:bg-[#FBF4EC]">
+
+                      <td class="px-4 py-4 font-medium">
+                        {{ item.ingrediente }}
+                      </td>
+
+                      <td class="px-4 py-4">
+                        {{ item.cantidad | number:'1.0-4' }}
+                      </td>
+
+                      <td class="px-4 py-4">
+                        {{ item.unidad }}
+                      </td>
+
+                      <td class="px-4 py-4">
+                        ${{ item.costo_unitario | number:'1.2-2' }}
+                      </td>
+
+                      <td class="px-4 py-4 font-semibold">
+                        ${{ item.costo | number:'1.2-2' }}
+                      </td>
+
+                    </tr>
+
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            <!-- COSTO TOTAL -->
+            <div class="mt-6 flex items-center justify-between
+              rounded-xl bg-[#FBF4EC] p-5">
+
+              <div>
+                <p class="text-sm font-semibold">
+                  Costo total de ingredientes
+                </p>
+
+                <p class="mt-1 text-xs text-[#765951]/60">
+                  Por pastel elaborado
+                </p>
+              </div>
+
+              <p class="text-2xl font-extrabold text-[#C57671]">
+                ${{ receta.costo_produccion | number:'1.2-2' }}
+              </p>
+
+            </div>
+
+          } @else {
+
+            <div class="rounded-xl bg-amber-50 p-5 text-amber-800">
+              Este producto todavía no tiene una receta registrada.
+            </div>
+
+          }
+
+        </div>
+
+        <!-- PIE DEL MODAL -->
+        <div class="flex justify-end border-t
+          border-[#E3BDB4]/50 p-5">
+
+          <button
+            type="button"
+            (click)="cerrarDetalle()"
+            class="rounded-xl bg-[#F7E6D6] px-6 py-3
+            text-sm font-semibold hover:bg-[#E3BDB4]">
+            Cerrar
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- MODAL PARA CREAR Y EDITAR RECETAS -->
+@if (mostrarFormulario && recetaSeleccionada; as receta) {
+
+  <div class="fixed inset-0 z-[70] flex items-center
+    justify-center overflow-y-auto bg-black/40 p-4">
+
+    <div role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-edicion-receta"
+      class="max-h-[90vh] w-full max-w-5xl overflow-y-auto
+      rounded-2xl bg-white shadow-xl">
+
+      <!-- ENCABEZADO -->
+      <div class="flex items-center justify-between
+        border-b border-[#E3BDB4]/50 p-6">
+
+        <div>
+          <p class="mb-1 text-xs font-semibold uppercase
+            tracking-wider text-[#C57671]">
+            Recetario de producción
+          </p>
+
+          <h2 id="titulo-edicion-receta"
+            class="text-2xl font-extrabold">
+
+            {{ receta.tiene_receta ? 'Editar receta' : 'Nueva receta' }}
+
+          </h2>
+
+          <p class="mt-1 text-sm">
+            {{ receta.pastel }} · {{ receta.codigo }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarFormulario()"
+          [disabled]="guardandoReceta"
+          aria-label="Cerrar formulario"
+          class="rounded-lg bg-[#FBF4EC] px-4 py-2
+          text-xl hover:bg-[#E3BDB4]">
+          ×
+        </button>
+
+      </div>
+
+      <!-- CONTENIDO -->
+      <div class="space-y-6 p-6">
+
+        @if (errorFormulario) {
+          <div role="alert"
+            class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            {{ errorFormulario }}
+          </div>
+        }
+
+        <!-- INFORMACIÓN -->
+        <div class="rounded-xl bg-[#FFF2F5] p-4">
+          <p class="text-sm font-semibold">
+            Ingredientes por unidad de pastel
+          </p>
+
+          <p class="mt-1 text-xs text-[#765951]/70">
+            Registra las cantidades necesarias para elaborar
+            un pastel, utilizando las unidades del inventario.
+          </p>
+        </div>
+
+        <!-- AGREGAR INGREDIENTES -->
+        <div class="rounded-2xl border border-[#E3BDB4]/50 p-5">
+
+          <h3 class="mb-4 font-bold">
+            Agregar ingrediente
+          </h3>
+
+          @if (cargandoIngredientes) {
+
+            <p class="text-sm">
+              Cargando catálogo de ingredientes...
+            </p>
+
+          } @else {
+
+            <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-4">
+
+              <!-- SELECTOR -->
+              <div class="md:col-span-2">
+
+                <label class="mb-2 block text-sm font-medium">
+                  Ingrediente
+                </label>
+
+                <select
+                  [(ngModel)]="ingredienteSeleccionado"
+                  [disabled]="guardandoReceta"
+                  class="block w-full rounded-xl border
+                  border-[#E3BDB4] bg-white p-3 text-sm
+                  focus:border-[#C57671] focus:ring-[#C57671]">
+
+                  <option [ngValue]="null">
+                    Seleccionar ingrediente
+                  </option>
+
+                  @for (ingrediente of ingredientesDisponibles;
+                    track ingrediente.id) {
+
+                    <option [ngValue]="ingrediente.id">
+                      {{ ingrediente.ingrediente }}
+                    </option>
+
+                  }
+
+                </select>
+
+              </div>
+
+              <!-- CANTIDAD -->
+              <div>
+
+                <label class="mb-2 block text-sm font-medium">
+                  Cantidad
+                </label>
+
+                <div class="flex items-center gap-2">
+
+                  <input
+                    type="number"
+                    [(ngModel)]="cantidadSeleccionada"
+                    min="0.0001"
+                    step="0.0001"
+                    placeholder="0.0000"
+                    [disabled]="guardandoReceta"
+                    class="w-full rounded-xl border
+                    border-[#E3BDB4] p-3 text-sm"
+                  />
+
+                  <span class="text-xs font-semibold">
+                    {{ ingredienteActual?.unidad || '—' }}
+                  </span>
+
+                </div>
+
+              </div>
+
+              <!-- BOTÓN AGREGAR -->
+              <button
+                type="button"
+                (click)="agregarIngrediente()"
+                [disabled]="guardandoReceta"
+                class="rounded-xl bg-[#C57671] px-4 py-3
+                text-sm font-semibold text-white
+                hover:bg-[#765951] disabled:opacity-50">
+                + Agregar
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- TABLA DE INGREDIENTES -->
+        <div>
+
+          <h3 class="mb-4 font-bold">
+            Ingredientes de la receta
+            ({{ ingredientesEdicion.length }})
+          </h3>
+
+          <div class="overflow-x-auto rounded-xl
+            border border-[#E3BDB4]/50">
+
+            <table class="w-full text-left text-sm">
+
+              <thead class="bg-[#F7E6D6] text-xs uppercase">
+
+                <tr>
+                  <th class="px-4 py-4">Ingrediente</th>
+                  <th class="px-4 py-4">Cantidad</th>
+                  <th class="px-4 py-4">Unidad</th>
+                  <th class="px-4 py-4">Costo</th>
+                  <th class="px-4 py-4">Acciones</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                @for (item of ingredientesEdicion;
+                  track item.ingrediente_id) {
+
+                  <tr class="border-b border-[#E3BDB4]/30">
+
+                    <td class="px-4 py-4 font-medium">
+
+                      {{ obtenerIngrediente(item.ingrediente_id)?.ingrediente
+                        || 'Ingrediente #' + item.ingrediente_id }}
+
+                    </td>
+
+                    <td class="px-4 py-4">
+
+                      <input
+                        type="number"
+                        [(ngModel)]="item.cantidad"
+                        min="0.0001"
+                        step="0.0001"
+                        [disabled]="guardandoReceta"
+                        class="w-28 rounded-lg border
+                        border-[#E3BDB4] p-2 text-sm"
+                      />
+
+                    </td>
+
+                    <td class="px-4 py-4">
+
+                      {{ obtenerIngrediente(item.ingrediente_id)?.unidad
+                        || '—' }}
+
+                    </td>
+
+                    <td class="px-4 py-4 font-semibold">
+
+                      ${{ ((obtenerIngrediente(item.ingrediente_id)?.costo_unitario
+                        || 0) * item.cantidad) | number:'1.2-2' }}
+
+                    </td>
+
+                    <td class="px-4 py-4">
+
+                      <button
+                        type="button"
+                        (click)="eliminarIngrediente(item.ingrediente_id)"
+                        [disabled]="guardandoReceta"
+                        class="rounded-lg bg-red-50 px-3 py-2
+                        text-xs font-semibold text-red-600
+                        hover:bg-red-100">
+                        Eliminar
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+                } @empty {
+
+                  <tr>
+                    <td colspan="5"
+                      class="p-8 text-center text-[#765951]/60">
+                      Todavía no hay ingredientes registrados.
+                    </td>
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+        <!-- RESUMEN DE COSTOS -->
+        <div class="flex items-center justify-between
+          rounded-2xl bg-[#FBF4EC] p-5">
+
+          <div>
+            <p class="font-semibold">
+              Costo estimado de ingredientes
+            </p>
+
+            <p class="mt-1 text-xs text-[#765951]/60">
+              Por cada pastel elaborado
+            </p>
+          </div>
+
+          <p class="text-2xl font-extrabold text-[#C57671]">
+            ${{ costoRecetaEdicion | number:'1.2-2' }}
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- BOTONES INFERIORES -->
+      <div class="flex flex-wrap justify-end gap-3
+        border-t border-[#E3BDB4]/50 p-5">
+
+        <button
+          type="button"
+          (click)="cerrarFormulario()"
+          [disabled]="guardandoReceta"
+          class="rounded-xl bg-[#F7E6D6] px-6 py-3
+          text-sm font-semibold hover:bg-[#E3BDB4]">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          (click)="guardarReceta()"
+          [disabled]="guardandoReceta ||
+            cargandoIngredientes ||
+            ingredientesEdicion.length === 0"
+          class="rounded-xl bg-[#C57671] px-6 py-3
+          text-sm font-semibold text-white
+          hover:bg-[#765951] disabled:opacity-50">
+
+          {{ guardandoReceta ? 'Guardando...' : 'Guardar receta' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+</section>

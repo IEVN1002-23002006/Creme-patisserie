@@ -1,0 +1,13 @@
+https:// 10.102.4.28:8443 {
+    tls internal
+
+    handle /api/* {
+        reverse_proxy 127.0.0.1:5000
+    }
+
+    handle {
+        root * ./dist/creme-patisserie/browser
+        try_files {path} /index.html
+        file_server
+    }
+}

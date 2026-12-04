@@ -1,0 +1,402 @@
+<section class="space-y-7 text-[#765951]">
+
+  <!-- ENCABEZADO -->
+
+  <header class="flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+      <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C57671]">
+        CRÈME / ADMINISTRACIÓN
+      </p>
+
+      <h1 class="text-3xl font-extrabold md:text-4xl">
+        Clientes
+      </h1>
+
+      <p class="mt-2 text-sm text-[#765951]/65">
+        Administra y consulta la información de tus clientes.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="nuevo()"
+      class="rounded-xl bg-[#C57671] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#765951]">
+
+      + Nuevo cliente
+
+    </button>
+
+  </header>
+
+  <!-- MENSAJES -->
+
+  @if (mensajeExito) {
+
+    <div role="status" class="flex items-center justify-between rounded-xl bg-green-50 p-4 text-sm text-green-700">
+
+      {{ mensajeExito }}
+
+      <button
+        type="button"
+        (click)="mensajeExito = ''">
+        ×
+      </button>
+
+    </div>
+
+  }
+
+  @if (error && !mostrarFormulario) {
+
+    <div role="alert" class="flex items-center justify-between rounded-xl bg-red-50 p-4 text-sm text-red-700">
+
+      {{ error }}
+
+      <button
+        type="button"
+        (click)="error = ''">
+        ×
+      </button>
+
+    </div>
+
+  }
+
+  <!-- ESTADÍSTICAS -->
+
+  <div class="grid gap-4 sm:grid-cols-2">
+
+    <article class="rounded-2xl border border-[#F7E6D6] bg-white p-6 shadow-sm">
+
+      <p class="text-sm font-medium text-[#765951]/65">
+        Clientes registrados
+      </p>
+
+      <h2 class="mt-4 text-3xl font-extrabold">
+        {{ registros.length }}
+      </h2>
+
+      <p class="mt-1 text-xs text-[#765951]/50">
+        Total de clientes en la base de datos
+      </p>
+
+    </article>
+
+    <article class="rounded-2xl border border-[#F7E6D6] bg-[#FFF2F5] p-6 shadow-sm">
+
+      <p class="text-sm font-medium text-[#765951]/65">
+        Clientes activos
+      </p>
+
+      <h2 class="mt-4 text-3xl font-extrabold">
+        {{ clientesActivos }}
+      </h2>
+
+      <p class="mt-1 text-xs text-[#765951]/50">
+        Clientes con estado activo
+      </p>
+
+    </article>
+
+  </div>
+
+  <!-- TABLA -->
+
+  <section class="overflow-hidden rounded-2xl border border-[#F7E6D6] bg-white shadow-sm">
+
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#F7E6D6] p-6">
+
+      <div>
+
+        <h2 class="text-lg font-extrabold">
+          Listado de clientes
+        </h2>
+
+        <p class="mt-1 text-xs text-[#765951]/60">
+          {{ filtrados.length }} registros encontrados
+        </p>
+
+      </div>
+
+      <input
+        type="search"
+        [(ngModel)]="busqueda"
+        placeholder="Buscar cliente..."
+        aria-label="Buscar clientes"
+        class="w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC] p-3 text-sm outline-none focus:border-[#C57671] sm:w-72" />
+
+    </div>
+
+    @if (cargando) {
+
+      <div class="p-10 text-center text-sm text-[#765951]/60">
+        Cargando clientes...
+      </div>
+
+    } @else {
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full min-w-[900px] text-left text-sm">
+
+          <thead class="bg-[#FBF4EC] text-xs uppercase tracking-wide text-[#765951]/70">
+
+            <tr>
+
+              @for (columna of columnas; track $index) {
+
+                <th scope="col" class="whitespace-nowrap px-5 py-4 font-semibold">
+                  {{ columna }}
+                </th>
+
+              }
+
+              <th scope="col" class="px-5 py-4">
+                Acciones
+              </th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (registro of filtrados; track registro.id) {
+
+              <tr class="border-b border-[#F7E6D6] hover:bg-[#FFF2F5]/60">
+
+                @for (valor of registro.valores; track $index; let i = $index) {
+
+                  <td class="whitespace-nowrap px-5 py-4">
+
+                    @if (i === 5) {
+
+                      <span
+                        class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                        [class.bg-green-100]="valor.toLowerCase() === 'activo'"
+                        [class.text-green-700]="valor.toLowerCase() === 'activo'"
+                        [class.bg-gray-100]="valor.toLowerCase() !== 'activo'"
+                        [class.text-gray-600]="valor.toLowerCase() !== 'activo'">
+
+                        {{ valor || '—' }}
+
+                      </span>
+
+                    } @else {
+
+                      {{ valor || '—' }}
+
+                    }
+
+                  </td>
+
+                }
+
+                <td class="whitespace-nowrap px-5 py-4">
+
+                  <div class="flex items-center gap-3">
+
+                    <button
+                      type="button"
+                      (click)="editar(registro)"
+                      class="font-semibold text-[#C57671] hover:underline">
+
+                      Editar
+
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="eliminar(registro.id)"
+                      class="font-medium text-red-500 hover:underline">
+
+                      Eliminar
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td
+                  [attr.colspan]="columnas.length + 1"
+                  class="px-5 py-12 text-center text-[#765951]/60">
+
+                  No se encontraron clientes.
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- MODAL NUEVO / EDITAR CLIENTE -->
+
+  @if (mostrarFormulario) {
+
+    <div class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm">
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-modal-cliente"
+        class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+
+        <!-- ENCABEZADO DEL MODAL -->
+
+        <div class="flex items-center justify-between border-b border-[#E3BDB4]/40 bg-[#FFF2F5] p-6">
+
+          <div>
+
+            <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-[#C57671]">
+              CRÈME / CLIENTES
+            </p>
+
+            <h2 id="titulo-modal-cliente" class="text-2xl font-extrabold">
+
+              {{ editandoId === null ? 'Nuevo cliente' : 'Editar cliente' }}
+
+            </h2>
+
+            <p class="mt-2 text-sm text-[#765951]/60">
+              Completa los datos del cliente.
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            (click)="cerrarFormulario()"
+            [disabled]="guardando"
+            aria-label="Cerrar formulario"
+            class="rounded-lg px-3 py-2 text-2xl hover:bg-[#E3BDB4]/30 disabled:opacity-50">
+
+            ×
+
+          </button>
+
+        </div>
+
+        <form (ngSubmit)="guardar()">
+
+          <div class="space-y-5 p-6">
+
+            @if (error) {
+
+              <div role="alert" class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+
+                {{ error }}
+
+              </div>
+
+            }
+
+            <div class="grid gap-5 md:grid-cols-2">
+
+              @for (columna of columnas; track $index; let i = $index) {
+
+                <div>
+
+                  <label
+                    [for]="'cliente-campo-' + i"
+                    class="mb-2 block text-sm font-semibold">
+
+                    {{ columna }}
+
+                    @if (i === 1) {
+                      *
+                    }
+
+                  </label>
+
+                  @if (i === 5) {
+
+                    <select
+                      [id]="'cliente-campo-' + i"
+                      [name]="'campo-' + i"
+                      [(ngModel)]="formulario[i]"
+                      [disabled]="guardando"
+                      class="block w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC] p-3 text-sm outline-none focus:border-[#C57671]">
+
+                      <option value="Activo">Activo</option>
+                      <option value="Inactivo">Inactivo</option>
+
+                    </select>
+
+                  } @else {
+
+                    <input
+                      [id]="'cliente-campo-' + i"
+                      [name]="'campo-' + i"
+                      [type]="i === 3 ? 'email' : i === 4 ? 'date' : i === 2 ? 'tel' : 'text'"
+                      [(ngModel)]="formulario[i]"
+                      [required]="i === 1"
+                      [disabled]="guardando"
+                      [placeholder]="'Ingresa ' + columna.toLowerCase()"
+                      class="block w-full rounded-xl border border-[#E3BDB4] bg-[#FBF4EC] p-3 text-sm outline-none focus:border-[#C57671]" />
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+          </div>
+
+          <!-- BOTONES -->
+
+          <div class="flex flex-wrap justify-end gap-3 border-t border-[#F7E6D6] p-6">
+
+            <button
+              type="button"
+              (click)="cerrarFormulario()"
+              [disabled]="guardando"
+              class="rounded-xl border border-[#E3BDB4] bg-white px-6 py-3 text-sm font-semibold hover:bg-[#FFF2F5] disabled:opacity-50">
+
+              Cancelar
+
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="guardando"
+              class="rounded-xl bg-[#C57671] px-6 py-3 text-sm font-semibold text-white hover:bg-[#765951] disabled:cursor-not-allowed disabled:opacity-50">
+
+              {{ guardando ? 'Guardando...' : 'Guardar cliente' }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  }
+
+  <p class="text-xs text-[#765951]/50">
+    Información sincronizada con la base de datos de Crème Pâtisserie.
+  </p>
+
+</section>

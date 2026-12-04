@@ -1,0 +1,275 @@
+<section class="max-w-7xl mx-auto px-6 py-12">
+
+  <a routerLink="/catalogo"
+    class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#9B8680] hover:text-[#563F39] mb-4">
+    ← Seguir explorando pasteles
+  </a>
+
+  <h1 class="font-editorial text-4xl text-[#563F39] mb-8">
+    Tu Carrito
+  </h1>
+
+  @if (tienda.carrito().length === 0) {
+
+    <div class="bg-white rounded-3xl border border-[#EAE0D5] p-14 text-center space-y-4">
+
+      <p class="font-editorial text-2xl text-[#563F39]">
+        Aún no has agregado pasteles a tu pedido
+      </p>
+
+      <p class="text-sm text-[#7D6862]">
+        Explora nuestras recetas artesanales y elige tu favorito.
+      </p>
+
+      <a routerLink="/catalogo"
+        class="inline-block mt-2 px-6 py-3 rounded-xl bg-[#563F39] text-[#FBF4EC] text-sm font-medium">
+        Ir al catálogo
+      </a>
+
+    </div>
+
+  } @else {
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LISTA DE PRODUCTOS -->
+
+      <div class="lg:col-span-8 space-y-4">
+
+        <!-- PROMOCIÓN POR VOLUMEN -->
+
+        <div class="rounded-2xl border border-[#E3BDB4] bg-[#FFF2F5] p-5">
+
+          <p class="text-xs uppercase tracking-widest text-[#C57671] mb-2">
+            Más pasteles, más momentos
+          </p>
+
+          <h2 class="font-editorial text-2xl text-[#563F39]">
+            Compartir tiene sus beneficios
+          </h2>
+
+          <div class="grid grid-cols-2 gap-3 mt-4">
+
+            <div class="rounded-xl bg-white p-4 text-center">
+              <p class="text-2xl font-semibold text-[#C57671]">
+                5%
+              </p>
+              <p class="text-xs text-[#7D6862] mt-1">
+                Desde 3 pasteles
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-white p-4 text-center">
+              <p class="text-2xl font-semibold text-[#C57671]">
+                10%
+              </p>
+              <p class="text-xs text-[#7D6862] mt-1">
+                Desde 5 pasteles
+              </p>
+            </div>
+
+          </div>
+
+          <p class="mt-4 text-sm font-medium text-[#765951]">
+            {{ tienda.mensajeDescuento() }}
+          </p>
+
+          <!-- BARRA DE PROGRESO -->
+
+          <div class="mt-4 w-full h-2 rounded-full bg-[#E3BDB4]/40 overflow-hidden">
+
+            <div
+              class="h-full rounded-full bg-[#C57671] transition-all duration-300"
+              [style.width.%]="tienda.totalItems() >= 5 ? 100 : tienda.totalItems() * 20">
+            </div>
+
+          </div>
+
+          <div class="flex justify-between mt-2 text-xs text-[#7D6862]">
+            <span>{{ tienda.totalItems() }} pasteles</span>
+            <span>Meta: 5 pasteles</span>
+          </div>
+
+        </div>
+
+        <!-- PRODUCTOS DEL CARRITO -->
+
+        @for (item of tienda.carrito(); track item.pastel.id) {
+
+          <div class="bg-white rounded-2xl border border-[#EAE0D5] p-5 flex flex-col sm:flex-row items-center gap-5">
+
+            <img
+              [src]="item.pastel.imagen"
+              [alt]="item.pastel.nombre"
+              class="w-24 h-24 rounded-xl object-cover shrink-0">
+
+            <div class="flex-1 text-center sm:text-left">
+
+              <p class="text-[11px] uppercase tracking-wider text-[#9B8680]">
+                {{ item.pastel.codigo }}
+              </p>
+
+              <h2 class="font-editorial text-2xl text-[#563F39]">
+                {{ item.pastel.nombre }}
+              </h2>
+
+              <p class="text-xs text-[#7D6862] mt-1">
+                Presentación única · Bajo pedido (72 hrs)
+              </p>
+
+              <p class="text-sm font-semibold text-[#6D544D] mt-2">
+                ${{ item.pastel.precio | number:'1.2-2' }} MXN c/u
+              </p>
+
+            </div>
+
+            <div class="flex items-center gap-4">
+
+              <div class="flex items-center border border-[#D8C8BE] rounded-xl bg-[#FBF4EC]">
+
+                <button
+                  type="button"
+                  (click)="tienda.actualizarCantidad(item.pastel.id, -1)"
+                  class="px-3 py-1.5 text-base font-medium cursor-pointer">
+                  −
+                </button>
+
+                <span class="px-3 py-1.5 text-sm font-semibold">
+                  {{ item.cantidad }}
+                </span>
+
+                <button
+                  type="button"
+                  (click)="tienda.actualizarCantidad(item.pastel.id, 1)"
+                  class="px-3 py-1.5 text-base font-medium cursor-pointer">
+                  +
+                </button>
+
+              </div>
+
+              <button
+                type="button"
+                (click)="tienda.eliminarDelCarrito(item.pastel.id)"
+                class="text-xs text-[#B5656E] hover:underline cursor-pointer">
+                Quitar
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+      <!-- RESUMEN DEL PEDIDO -->
+
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-[#EAE0D5] p-6 space-y-5">
+
+        <h3 class="font-editorial text-2xl text-[#563F39]">
+          Resumen del pedido
+        </h3>
+
+        @if (tienda.porcentajeDescuento() > 0) {
+
+          <div class="rounded-xl bg-[#FFF2F5] border border-[#E3BDB4] p-4">
+
+            <p class="text-sm font-semibold text-[#C57671]">
+              ¡Descuento aplicado!
+            </p>
+
+            <p class="text-xs text-[#765951] mt-1">
+              Estás ahorrando un {{ tienda.porcentajeDescuento() }}% en tus pasteles.
+            </p>
+
+          </div>
+
+        }
+
+        <div class="space-y-3 text-sm border-y border-[#F2EAE2] py-4">
+
+          <!-- SUBTOTAL -->
+
+          <div class="flex justify-between gap-3 text-[#7D6862]">
+
+            <span>
+              Subtotal ({{ tienda.totalItems() }} pasteles)
+            </span>
+
+            <span>
+              ${{ tienda.subtotal() | number:'1.2-2' }}
+            </span>
+
+          </div>
+
+          <!-- DESCUENTO -->
+
+          @if (tienda.porcentajeDescuento() > 0) {
+
+            <div class="flex justify-between gap-3 text-[#54806B] font-medium">
+
+              <span>
+                Descuento ({{ tienda.porcentajeDescuento() }}%)
+              </span>
+
+              <span>
+                −${{ tienda.descuento() | number:'1.2-2' }}
+              </span>
+
+            </div>
+
+          }
+
+          <!-- ENVÍO -->
+
+          <div class="flex justify-between gap-3 text-[#7D6862]">
+
+            <span>Envío / Recolección</span>
+
+            <span class="text-right text-xs">
+              Por calcular en el siguiente paso
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- TOTAL -->
+
+        <div class="flex justify-between items-center gap-3 text-lg font-semibold text-[#563F39]">
+
+          <span>Total estimado</span>
+
+          <span>
+            ${{ tienda.subtotalConDescuento() | number:'1.2-2' }} MXN
+          </span>
+
+        </div>
+
+        @if (tienda.descuento() > 0) {
+
+          <p class="text-xs text-center text-[#54806B]">
+            Ahorras ${{ tienda.descuento() | number:'1.2-2' }} MXN en este pedido.
+          </p>
+
+        }
+
+        <a routerLink="/checkout"
+          class="block w-full py-3.5 rounded-xl bg-[#563F39] text-[#FBF4EC] text-center text-sm font-medium hover:bg-[#422F2A] transition">
+
+          Continuar con el pedido →
+
+        </a>
+
+        <p class="text-[11px] text-center text-[#9B8680]">
+          Los descuentos se aplican automáticamente sobre los productos.
+          No incluyen el costo de envío.
+        </p>
+
+      </div>
+
+    </div>
+
+  }
+
+</section>

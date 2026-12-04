@@ -1,0 +1,162 @@
+<!-- BARRA MÓVIL -->
+<div class="flex items-center justify-between bg-[#FFF2F5] px-5 py-4 lg:hidden">
+  <a routerLink="/">
+    <img
+      src="/logo-creme.png"
+      alt="Crème Pâtisserie"
+      class="h-14 w-auto object-contain"
+    />
+  </a>
+
+  <button
+    type="button"
+    (click)="menuAbierto = !menuAbierto"
+    class="rounded-xl bg-[#FBF4EC] px-4 py-2 text-[#765951]"
+    aria-label="Abrir menú"
+  >
+    ☰
+  </button>
+</div>
+
+<!-- FONDO MÓVIL -->
+@if (menuAbierto) {
+<button type="button" (click)="cerrarMenu()" aria-label="Cerrar menú"
+  class="fixed inset-0 z-40 bg-black/20 lg:hidden"></button>
+}
+
+<!-- SIDEBAR -->
+<aside
+  class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#FFF2F5] px-5 py-7 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+  [class.-translate-x-full]="!menuAbierto" [class.translate-x-0]="menuAbierto">
+
+ <!-- LOGO -->
+<div class="mb-8 flex flex-col items-center px-3">
+  <a routerLink="/" (click)="cerrarMenu()">
+    <img
+      src="/logo.png"
+      alt="Logo Crème Pâtisserie"
+      class="h-24 w-auto max-w-full object-contain"
+    />
+  </a>
+
+  <p class="mt-2 text-center text-[10px] uppercase tracking-[0.18em] text-[#C57671]">
+    Pâtisserie · Petit plaisir
+  </p>
+</div>
+
+  <!-- NAVEGACIÓN -->
+  <nav class="flex-1 space-y-7 overflow-y-auto pr-1 text-sm">
+
+    <!-- GENERAL -->
+    <div class="space-y-2">
+
+      <p class="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C57671]">
+        General
+      </p>
+
+      <a routerLink="/admin" routerLinkActive="bg-[#E3BDB4] font-semibold" [routerLinkActiveOptions]="{ exact: true }"
+        (click)="cerrarMenu()" class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Dashboard
+      </a>
+
+      <a routerLink="/pedidos" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Pedidos
+      </a>
+
+      <a routerLink="/ventas" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Ventas
+      </a>
+
+      <a routerLink="/tickets" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Tickets
+      </a>
+
+    </div>
+
+    <!-- INVENTARIO -->
+    <div class="space-y-2">
+
+      <p class="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C57671]">
+        Inventario
+      </p>
+
+      <a routerLink="/productos" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Productos
+      </a>
+
+      <a routerLink="/ingredientes" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Ingredientes
+      </a>
+
+      <a routerLink="/admin/recetas"
+        routerLinkActive="bg-[#E3BDB4] font-semibold"
+        (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Recetas
+      </a>
+
+      <a routerLink="/stock" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Stock
+      </a>
+
+      <a routerLink="/proveedores" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Proveedores
+      </a>
+
+    </div>
+
+    <!-- GESTIÓN -->
+    <div class="space-y-2">
+
+      <p class="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C57671]">
+        Gestión
+      </p>
+
+      <a routerLink="/clientes" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Clientes
+      </a>
+
+      <a routerLink="/entregas" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Entregas
+      </a>
+
+      <a routerLink="/vendedores" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Vendedores
+      </a>
+
+      <a routerLink="/mayoreo" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Mayoreo
+      </a>
+
+      <a routerLink="/usuarios" routerLinkActive="bg-[#E3BDB4] font-semibold" (click)="cerrarMenu()"
+        class="block rounded-xl px-4 py-3 text-[#765951] hover:bg-[#F7E6D6]">
+        Usuarios
+      </a>
+
+    </div>
+
+  </nav>
+
+  <!-- PIE DEL MENÚ -->
+  <div class="mt-6 border-t border-[#E3BDB4]/50 px-3 pt-5">
+    <p class="text-xs font-semibold text-[#765951]">
+      Crème Pâtisserie
+    </p>
+
+    <p class="mt-1 text-[11px] text-[#765951]/50">
+      Sistema de gestión
+    </p>
+  </div>
+
+</aside>

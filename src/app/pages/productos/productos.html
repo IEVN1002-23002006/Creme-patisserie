@@ -1,0 +1,503 @@
+<section class="space-y-7 text-[#765951]">
+
+  <!-- ENCABEZADO -->
+  <header class="flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+      <p class="mb-2 text-xs uppercase tracking-[0.2em] text-[#C57671]">
+        CRÈME / CATÁLOGO
+      </p>
+
+      <h1 class="text-3xl font-extrabold md:text-4xl">
+        Nuestros pasteles
+      </h1>
+
+      <p class="mt-3 text-sm text-[#765951]/65">
+        Administra los productos de Crème Pâtisserie.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="nuevoProducto()"
+      [disabled]="guardando || actualizandoEstado || cargando"
+      class="rounded-xl bg-[#E3BDB4] px-5 py-3 text-sm
+      font-semibold text-[#765951] transition
+      hover:bg-[#C57671] hover:text-white disabled:opacity-50">
+      + Nuevo producto
+    </button>
+
+  </header>
+
+  <!-- INDICADORES -->
+  <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+
+    <div class="rounded-2xl bg-white p-5">
+      <p class="text-sm">Productos registrados</p>
+      <p class="mt-2 text-3xl font-extrabold">
+        {{ totalProductos }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl bg-white p-5">
+      <p class="text-sm">Productos activos</p>
+      <p class="mt-2 text-3xl font-extrabold text-green-700">
+        {{ productosActivos }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl bg-white p-5">
+      <p class="text-sm">Productos inactivos</p>
+      <p class="mt-2 text-3xl font-extrabold">
+        {{ productosInactivos }}
+      </p>
+    </div>
+
+    <div class="rounded-2xl bg-white p-5">
+      <p class="text-sm">Productos sin receta</p>
+      <p class="mt-2 text-3xl font-extrabold text-[#C57671]">
+        {{ productosSinReceta }}
+      </p>
+    </div>
+
+  </div>
+
+  <!-- MENSAJES -->
+  @if (error) {
+
+    <div role="alert"
+      class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+      {{ error }}
+    </div>
+
+  }
+
+  @if (mensajeExito) {
+
+    <div role="alert"
+      class="rounded-xl bg-green-50 p-4 text-sm text-green-700">
+      {{ mensajeExito }}
+    </div>
+
+  }
+
+  <!-- BUSCADOR Y FILTROS -->
+  <div class="flex flex-wrap gap-4 rounded-2xl bg-white p-5">
+
+    <input
+      type="search"
+      [(ngModel)]="busqueda"
+      placeholder="Buscar pastel o código..."
+      aria-label="Buscar pastel"
+      class="min-w-48 flex-1 rounded-xl border
+      border-[#E3BDB4]/60 bg-[#FBF4EC] px-4 py-3
+      text-sm outline-none focus:border-[#C57671]"
+    />
+
+    <select
+      [(ngModel)]="filtroEstado"
+      aria-label="Filtrar productos"
+      class="rounded-xl border border-[#E3BDB4]/60
+      bg-[#FBF4EC] px-4 py-3 text-sm">
+
+      <option value="Todos">Todos los productos</option>
+      <option value="Activos">Activos</option>
+      <option value="Inactivos">Inactivos</option>
+      <option value="Sin receta">Sin receta</option>
+
+    </select>
+
+    <button
+      type="button"
+      (click)="cargarProductos()"
+      [disabled]="cargando || guardando || actualizandoEstado"
+      class="rounded-xl border border-[#E3BDB4]
+      px-5 py-3 text-sm font-semibold hover:bg-[#FFF2F5]
+      disabled:opacity-50">
+      Actualizar
+    </button>
+
+  </div>
+
+  <!-- FORMULARIO -->
+  @if (mostrarFormulario) {
+
+    <div class="rounded-2xl bg-[#FFF2F5] p-6">
+
+      <h2 class="mb-5 text-xl font-extrabold">
+        {{ editandoId === null ? 'Nuevo producto' : 'Editar producto' }}
+      </h2>
+
+      @if (editandoId === null) {
+
+        <div class="mb-5 rounded-xl border
+          border-[#E3BDB4] bg-white p-4">
+
+          <p class="text-sm font-semibold">
+            Registro de un nuevo pastel
+          </p>
+
+          <p class="mt-2 text-xs text-[#765951]/70">
+            El producto se guardará como inactivo.
+            Deberás registrar su receta antes de
+            publicarlo en la tienda.
+          </p>
+
+        </div>
+
+      }
+
+      @if (error) {
+
+        <div role="alert"
+          class="mb-4 rounded-xl bg-red-50 p-4
+          text-sm text-red-700">
+          {{ error }}
+        </div>
+
+      }
+
+      <form
+        (ngSubmit)="guardarProducto()"
+        class="grid gap-4 md:grid-cols-2">
+
+        <!-- NOMBRE -->
+        <div>
+
+          <label for="nombre" class="mb-2 block text-sm">
+            Nombre
+          </label>
+
+          <input
+            id="nombre"
+            name="nombre"
+            [(ngModel)]="formulario.nombre"
+            [disabled]="guardando"
+            required
+            maxlength="120"
+            class="w-full rounded-xl border
+            border-[#E3BDB4] bg-white p-3 outline-none"
+          />
+
+        </div>
+
+        <!-- PRECIO -->
+        <div>
+
+          <label for="precio" class="mb-2 block text-sm">
+            Precio (MXN)
+          </label>
+
+          <input
+            id="precio"
+            name="precio"
+            type="number"
+            min="0.01"
+            step="0.01"
+            [(ngModel)]="formulario.precio"
+            [disabled]="guardando"
+            required
+            class="w-full rounded-xl border
+            border-[#E3BDB4] bg-white p-3 outline-none"
+          />
+
+        </div>
+
+        <!-- DESCRIPCIÓN -->
+        <div class="md:col-span-2">
+
+          <label for="descripcion" class="mb-2 block text-sm">
+            Descripción
+          </label>
+
+          <textarea
+            id="descripcion"
+            name="descripcion"
+            [(ngModel)]="formulario.descripcion"
+            [disabled]="guardando"
+            rows="3"
+            class="w-full rounded-xl border
+            border-[#E3BDB4] bg-white p-3 outline-none">
+          </textarea>
+
+        </div>
+
+        <!-- IMAGEN -->
+        <div class="md:col-span-2">
+
+          <label for="imagen" class="mb-2 block text-sm">
+            Ruta de imagen (opcional)
+          </label>
+
+          <input
+            id="imagen"
+            name="imagen"
+            [(ngModel)]="formulario.imagen"
+            [disabled]="guardando"
+            placeholder="/pastel-chocolate.jpg"
+            class="w-full rounded-xl border
+            border-[#E3BDB4] bg-white p-3 outline-none"
+          />
+
+        </div>
+
+        <!-- BOTONES DEL FORMULARIO -->
+        <div class="flex gap-3 md:col-span-2">
+
+          <button
+            type="submit"
+            [disabled]="guardando"
+            class="rounded-xl bg-[#C57671] px-5 py-3
+            text-sm font-semibold text-white disabled:opacity-50">
+
+            {{ guardando ? 'Guardando...' : 'Guardar producto' }}
+
+          </button>
+
+          <button
+            type="button"
+            (click)="cancelarFormulario()"
+            [disabled]="guardando"
+            class="rounded-xl border border-[#E3BDB4]
+            px-5 py-3 text-sm">
+            Cancelar
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+  <!-- ESTADO DE CARGA -->
+  @if (cargando) {
+
+    <div class="rounded-2xl bg-white p-10 text-center">
+
+      <div role="status"
+        class="mx-auto mb-4 h-8 w-8 animate-spin rounded-full
+        border-4 border-[#E3BDB4] border-t-[#C57671]">
+      </div>
+
+      <p class="text-sm">Cargando productos...</p>
+
+    </div>
+
+  } @else {
+
+    <!-- CATÁLOGO -->
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+
+      @for (producto of productosFiltrados; track producto.id) {
+
+        <article class="overflow-hidden rounded-2xl bg-white">
+
+          <!-- IMAGEN -->
+          <div class="relative flex h-44 items-center
+            justify-center bg-[#F7E6D6]">
+
+            @if (producto.imagen) {
+
+              <img
+                [src]="producto.imagen"
+                [alt]="producto.nombre"
+                class="h-full w-full object-cover"
+              />
+
+            } @else {
+
+              <span class="text-5xl">🎂</span>
+
+            }
+
+            <!-- ESTADO -->
+            <div class="absolute right-3 top-3">
+
+              @if (producto.activo) {
+
+                <span class="rounded-full bg-green-100
+                  px-3 py-1.5 text-xs font-semibold text-green-700">
+                  Activo
+                </span>
+
+              } @else {
+
+                <span class="rounded-full bg-gray-100
+                  px-3 py-1.5 text-xs font-semibold text-gray-600">
+                  Inactivo
+                </span>
+
+              }
+
+            </div>
+
+          </div>
+
+          <!-- INFORMACIÓN DEL PRODUCTO -->
+          <div class="space-y-4 p-5">
+
+            <div>
+
+              <div class="mb-3 flex flex-wrap items-center
+                justify-between gap-2">
+
+                <p class="text-xs font-semibold text-[#C57671]">
+                  {{ producto.codigo }}
+                </p>
+
+                @if (producto.tiene_receta) {
+
+                  <span class="rounded-full bg-green-50
+                    px-3 py-1 text-xs font-medium text-green-700">
+                    Con receta
+                  </span>
+
+                } @else {
+
+                  <span class="rounded-full bg-amber-100
+                    px-3 py-1 text-xs font-medium text-amber-700">
+                    Sin receta
+                  </span>
+
+                }
+
+              </div>
+
+              <h2 class="text-lg font-extrabold">
+                {{ producto.nombre }}
+              </h2>
+
+              <p class="mt-2 min-h-10 text-sm text-[#765951]/65">
+                {{ producto.descripcion }}
+              </p>
+
+            </div>
+
+            <p class="text-2xl font-extrabold">
+              ${{ producto.precio.toFixed(2) }}
+            </p>
+
+            <!-- INFORMACIÓN DE LA RECETA -->
+            <div class="rounded-xl bg-[#FBF4EC] p-4">
+
+              @if (producto.tiene_receta) {
+
+                <p class="text-sm font-semibold">
+                  Receta registrada
+                </p>
+
+                <p class="mt-1 text-xs text-[#765951]/70">
+                  {{ producto.total_ingredientes }} ingredientes
+                  asociados.
+                </p>
+
+              } @else {
+
+                <p class="text-sm font-semibold text-[#C57671]">
+                  Receta pendiente
+                </p>
+
+                <p class="mt-1 text-xs text-[#765951]/70">
+                  Registra los ingredientes para poder
+                  activar este pastel.
+                </p>
+
+              }
+
+              <a
+                routerLink="/admin/recetas"
+                class="mt-3 block rounded-lg border
+                border-[#E3BDB4] bg-white px-4 py-2.5
+                text-center text-xs font-semibold
+                hover:bg-[#FFF2F5]">
+
+                {{ producto.tiene_receta
+                  ? 'Consultar receta'
+                  : 'Registrar receta' }}
+
+              </a>
+
+            </div>
+
+            <!-- ACTIVAR O DESACTIVAR -->
+            <button
+              type="button"
+              (click)="cambiarEstadoProducto(producto)"
+              [disabled]="actualizandoEstado ||
+                guardando ||
+                mostrarFormulario ||
+                (!producto.activo && !producto.tiene_receta)"
+              [class.bg-green-50]="!producto.activo"
+              [class.text-green-700]="!producto.activo"
+              [class.bg-amber-50]="producto.activo"
+              [class.text-amber-700]="producto.activo"
+              class="w-full rounded-xl px-4 py-3
+              text-sm font-semibold transition
+              hover:opacity-80 disabled:cursor-not-allowed
+              disabled:opacity-50">
+
+              {{ producto.activo
+                ? 'Desactivar producto'
+                : 'Activar producto' }}
+
+            </button>
+
+            <!-- EDITAR Y ELIMINAR -->
+            <div class="flex gap-3">
+
+              <button
+                type="button"
+                (click)="editarProducto(producto)"
+                [disabled]="guardando || actualizandoEstado"
+                class="flex-1 rounded-xl bg-[#E3BDB4]
+                px-4 py-2.5 text-sm font-semibold
+                hover:bg-[#F7E6D6] disabled:opacity-50">
+                Editar
+              </button>
+
+              @if (!producto.activo && !producto.tiene_receta) {
+
+                <button
+                  type="button"
+                  (click)="eliminarProducto(producto.id)"
+                  [disabled]="guardando ||
+                    actualizandoEstado ||
+                    mostrarFormulario"
+                  class="rounded-xl border border-[#C57671]/40
+                  px-4 py-2.5 text-sm text-[#C57671]
+                  hover:bg-red-50 disabled:opacity-50">
+                  Eliminar
+                </button>
+
+              }
+
+            </div>
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="rounded-2xl bg-white p-8
+          text-center sm:col-span-2 xl:col-span-3">
+
+          <p class="font-semibold">
+            No se encontraron productos.
+          </p>
+
+          <p class="mt-2 text-sm text-[#765951]/60">
+            Revisa los filtros o registra un nuevo pastel.
+          </p>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>
